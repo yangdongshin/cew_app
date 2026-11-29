@@ -72,6 +72,11 @@ pre { margin: 0; max-height: 220px; overflow: auto; font-family: var(--mono); fo
 .maps svg { display: block; width: 100%; height: auto; }
 .pz { fill: #000; fill-opacity: .35; stroke: #fff; stroke-width: 2.5; }
 .pz.pen { stroke: #ff4b45; }
+.pz.pv { fill: #1d2b52; fill-opacity: .95; stroke: #c9d3e6; }
+.mq-body { fill: #2b2e33; stroke: #8a8f98; stroke-width: 2; }
+.mq-name { fill: #fff; font: 700 21px var(--font); text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 4px; pointer-events: none; }
+.maps.one { grid-template-columns: 1fr; }
+.maps.one figure + figure { display: none; }
 .pz.hit { fill: #12b8ff; fill-opacity: var(--a, .7); }
 .pz.hitpen { fill: #ff2d6f; fill-opacity: var(--a, .7); }
 .pz.last { stroke: #ffe14a; stroke-width: 7; animation: blink 1s ease-in-out 3; }
@@ -114,7 +119,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
 .screen .card { padding: 12px; gap: 8px; }
 .card.grow { flex: 1; min-height: 160px; overflow: hidden; display: flex; flex-direction: column; }
 .card.grow .tbl { flex: 1; overflow: auto; }
-.tabs { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabs { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .tabs button { background: transparent; color: var(--muted); border-radius: 0; padding: 8px 2px 9px; font-size: 13px; display: grid; gap: 1px; }
 .tabs button span { font-size: 15px; }
 .tabs button.on { color: var(--navy); box-shadow: inset 0 3px 0 var(--navy); }
@@ -188,7 +193,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     <details><summary class="note">수신 문장 보기 (점검용)</summary><pre id="log"></pre></details>
   </section>
   </section>
-  <section class="screen fire" id="scr-fire" data-title="사격">
+  <section class="screen fire" id="scr-fire" data-title="표적지 사격">
     <div class="f-top">
       <div class="banner" id="banner">대기 중</div>
       <div class="next" id="nextBox" hidden><span class="note" id="nextNo"></span><b id="nextTxt"></b><span class="note" id="expStat"></span></div>
@@ -197,13 +202,14 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
       <div class="task">
       <div>훈련 과제: <b class="big" id="taskTxt">-</b></div>
       <div class="note" id="taskDist"></div>
+      <div class="note" id="tgtTxt"></div>
       <div class="row"><button id="btnPick" class="blue">과제 패널 정하기</button><button id="btnTaskOff" class="gray">과제 끄기</button></div>
       <label class="note" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="chkOne" style="width:18px;height:18px;margin:0"> 수신기 1대 모드: 상부 탐침 → 과제 상부 패널, 하부 탐침 → 과제 하부 패널로 기록</label>
     </div>
       <div class="row"><button id="btnMiss" class="red">미명중 추가</button><button id="btnUndo" class="gray">되돌리기</button></div>
     </div>
     <div class="f-map">
-      <div class="maps" id="maps"><figure><figcaption>앞면 1~32</figcaption><svg id="mapF" viewBox="78 28 430 990" role="img" aria-label="앞면 표적"></svg></figure>
+      <div class="maps" id="maps"><figure><figcaption id="capF">앞면 1~32</figcaption><svg id="mapF" viewBox="78 28 430 990" role="img" aria-label="앞면 표적"></svg></figure>
       <figure><figcaption>뒷면 33~64</figcaption><svg id="mapB" viewBox="78 28 430 990" role="img" aria-label="뒷면 표적"></svg></figure></div>
       <div class="legend"><span><i style="background:#e5322d"></i>금지(머리·목·사타구니)</span><span><i style="background:#f2c500"></i>주의(가슴)</span><span><i style="background:#2fa84f"></i>허용</span><span><i style="border:2px solid #ff4b45"></i>감점 패널</span><span><i style="background:#12b8ff"></i>적중 패널</span><span><i style="border:2px solid #ffe14a"></i>마지막 적중</span><span><i style="border:2px dashed #888"></i>과제 패널(상·하)</span></div>
       <p class="note" id="zoneMsg" style="margin:0">패널 번호는 각 패널 수신기의 zone 설정값입니다 (예: 수신기에 <b>zone 37</b>).</p>
@@ -264,9 +270,10 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
 </main>
 <nav class="tabs" id="tabs">
   <button data-go="conn"><span>①</span>연결·점검</button>
-  <button data-go="fire"><span>②</span>사격</button>
-  <button data-go="res"><span>③</span>결과</button>
-  <button data-go="exp"><span>④</span>실험·설정</button>
+  <button data-go="fire"><span>②</span>표적지 사격</button>
+  <button data-go="mq"><span>③</span>마네킹 테스트</button>
+  <button data-go="res"><span>④</span>결과</button>
+  <button data-go="exp"><span>⑤</span>실험·설정</button>
 </nav>
 
 <script>
@@ -321,7 +328,33 @@ let ONE_RX = true;
 try { const v = localStorage.getItem("cewOneRx"); if (v !== null) ONE_RX = v === "1"; } catch (e) {}
 const zonesOf = (x) => [...new Set([x.zu, x.zl].filter((z) => z))];
 const zoneText = (x) => { const a = x.zu, b = x.zl; return a && b && a !== b ? `${zoneName(a)}·${b > 32 === a > 32 ? b : zoneName(b)}` : zoneName(a || b); };
-const zoneName = (z) => !z ? "-" : z <= 32 ? "앞 " + z : z <= 64 ? "뒤 " + z : "zone " + z;
+// ---------- 마네킹 표적 (2026-11-29 부착 사진 기준: 흉부 가로 스트립 · 오른팔 전완 · 오른쪽 허벅지 감은 패널)
+// zone 번호는 표적지에서 같은 부위 패널 번호를 그대로 써서 기록·점수 규칙이 표적지와 호환된다.
+// 수신기 zone 설정을 다르게 했다면 아래 번호만 바꾸면 된다. [zone, 이름, x1, y1, x2, y2, 회전]
+const MQ = [[5, "흉부", 238, 338, 348, 370, 0], [30, "오른팔 전완", 121, 402, 165, 446, 8], [19, "오른쪽 허벅지", 172, 655, 282, 713, 0]];
+let MODE = "paper";
+try { MODE = localStorage.getItem("cewTgt") === "mq" ? "mq" : "paper"; } catch (e) {}
+const mqOf = (z) => MQ.find((q) => q[0] === z);
+const zoneName = (z) => !z ? "-" : MODE === "mq" && mqOf(z) ? `${mqOf(z)[1]}(${z})` : z <= 32 ? "앞 " + z : z <= 64 ? "뒤 " + z : "zone " + z;
+function drawMannequin(svg) {
+  let h = `<path d="${SIL}" class="mq-body"/>`;
+  for (const [z, name, x1, y1, x2, y2, r] of MQ) {
+    const w = x2 - x1, hh = y2 - y1, cx = x1 + w / 2, cy = y1 + hh / 2;
+    const rot = r ? ` transform="rotate(${r} ${cx} ${cy})"` : "";
+    const ny = name === "흉부" ? y1 - 14 : y2 + 20, nx = name === "오른팔 전완" ? cx + 6 : cx;
+    h += `<g${rot}><rect id="pz${z}" class="pz pv${PEN.has(z) ? " pen" : ""}" x="${x1}" y="${y1}" width="${w}" height="${hh}" rx="3"/>
+      <text class="pt" x="${cx}" y="${cy}">${z}</text><text id="tb${z}" class="tb" x="${x1 + 3}" y="${y1 + 20}"></text><text id="pc${z}" class="pc" x="${x2 - 3}" y="${y1 + 20}"></text></g>
+      <text class="mq-name" x="${nx}" y="${ny}">${name}</text>`;
+  }
+  svg.innerHTML = h;
+}
+function drawTargets() {
+  const mq = MODE === "mq";
+  $("maps").classList.toggle("one", mq);
+  $("capF").textContent = mq ? "마네킹 앞면 (흉부·오른팔 전완·오른쪽 허벅지)" : "앞면 1~32";
+  if (mq) { drawMannequin($("mapF")); $("mapB").innerHTML = ""; }
+  else { drawMap($("mapF"), false); drawMap($("mapB"), true); }
+}
 function drawMap(svg, back) {
   const mx = (x) => back ? 2 * MX - x : x;
   const flip = back ? ` transform="matrix(-1 0 0 1 ${2 * MX} 0)"` : "";
@@ -337,7 +370,7 @@ function drawMap(svg, back) {
   }
   svg.innerHTML = h;
 }
-drawMap($("mapF"), false); drawMap($("mapB"), true);
+drawTargets();
 // ---------- 훈련 과제 (상부 탐침 목표 패널 · 하부 탐침 목표 패널)
 let picking = 0;                          // 0 = 아님, 1 = 상부 고르는 중, 2 = 하부 고르는 중
 function renderTask() {
@@ -364,6 +397,18 @@ function onMapTap(e) {
 $("mapF").addEventListener("click", onMapTap); $("mapB").addEventListener("click", onMapTap);
 $("btnPick").onclick = () => { picking = picking ? 0 : 1; renderTask(); };
 $("btnTaskOff").onclick = () => { if (picking) picking = 0; else { TASK.on = !TASK.on; saveTask(); } renderTask(); render(); };
+if (MODE === "mq" && !(mqOf(TASK.u) && mqOf(TASK.l))) { TASK = { u: 5, l: 19, on: TASK.on }; saveTask(); }
+// 표적 종류는 아래 메뉴(② 표적지 사격 / ③ 마네킹 테스트)로 고른다. 기록에는 발마다 표적 종류가 남는다.
+function setTarget(m) {
+  m = m === "mq" ? "mq" : "paper";
+  $("tgtTxt").innerHTML = m === "mq" ? "표적: <b>마네킹 테스트</b> (흉부 5 · 오른팔 전완 30 · 오른쪽 허벅지 19)" : "표적: <b>표적지</b> (앞 1~32 · 뒤 33~64)";
+  if (m === MODE && $("mapF").innerHTML) return;
+  MODE = m;
+  try { localStorage.setItem("cewTgt", MODE); } catch (er) {}
+  if (MODE === "mq" && !(mqOf(TASK.u) && mqOf(TASK.l))) { TASK = { u: 5, l: 19, on: TASK.on }; saveTask(); }
+  else if (MODE === "paper" && TASK.u === 5 && TASK.l === 19) { TASK = { u: 7, l: 17, on: TASK.on }; saveTask(); }
+  picking = 0; drawTargets(); renderTask(); if (typeof render === "function") render();
+}
 $("chkOne").checked = ONE_RX;
 $("chkOne").onchange = (e) => { ONE_RX = e.target.checked; try { localStorage.setItem("cewOneRx", ONE_RX ? "1" : "0"); } catch (er) {} renderTask(); };
 function renderMap(list) {
@@ -427,7 +472,7 @@ function addShot(rec) {
   rec.pen = rec.res !== "M" && zonesOf(rec).some((z) => z <= 32 && PEN.has(z));
   rec.task = TASK.on && (rec.res === "V") && rec.zu === TASK.u && rec.zl === TASK.l;
   { const d = new Date(), p = (n) => String(n).padStart(2, "0"); rec.time = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
-  rec.cond = { ...COND }; rec.stat = { ...LSTAT };
+  rec.cond = { ...COND }; rec.stat = { ...LSTAT }; rec.tgt = MODE;
   shots.push(rec);
   const b = $("banner");
   b.textContent = `#${rec.no}  송신기${rec.id}  ${zonesOf(rec).length ? zoneText(rec) + "  " : ""}${NAME[rec.res]}${rec.pen ? " (감점)" : rec.task ? " · 과제 명중" : ""}${rec.asg ? " [위치 지정]" : ""}`;
@@ -655,7 +700,7 @@ let START = new Date().toISOString();
 const KS = "cewSession", KA = "cewArchive";
 const pad = (n) => String(n).padStart(2, "0");
 const stamp = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
-function snapshot() { return { v: 2, start: START, saved: new Date().toISOString(), cond: COND, shots, exp: EXP, task: TASK }; }
+function snapshot() { return { v: 2, start: START, saved: new Date().toISOString(), cond: COND, shots, exp: EXP, task: TASK, tgt: MODE }; }
 function persist() {
   try { localStorage.setItem(KS, JSON.stringify(snapshot())); $("saveMsg").textContent = `자동 저장됨 ${new Date().toLocaleTimeString()} · 사격 ${shots.length}발 · 정답 대조 ${EXP.trials.length}발 · 보관 세트 ${archive().length}개`; }
   catch (e) { $("saveMsg").textContent = "자동 저장 실패: 저장 공간 부족 — 보관 기록 CSV를 내려받은 뒤 정리하세요"; }
@@ -730,8 +775,8 @@ function expLines(d) {
   return L;
 }
 function shotLines(d) {
-  const L = [["번호", "시각", "송신기", "상부 패널", "하부 패널", "결과", "SNR상(dB)", "SNR하(dB)", "점수", "수신기 시각(ms)", "지속(ms)", ...CH_, "클리핑", "잡음(mV)", "위치 기록"].join(",")];
-  return L.concat(d.shots.map((x) => { const c = x.cond || {}, t = x.stat || {}; return [x.no, x.time, x.id, x.zu || "", x.zl || "", NAME[x.res], x.su ? Math.round(x.su) : "", x.sl ? Math.round(x.sl) : "", x.pen ? PEN_SCORE : SCORE[x.res], x.rxT ?? "", x.dur ?? "", c.stage ?? "", c.dist ?? "", c.ang ?? "", c.pow ?? "", c.lux ?? "", t.clip ?? "", t.nz ?? "", x.asg ? "지정" : "수신기"].join(","); }));
+  const L = [["번호", "시각", "표적", "송신기", "상부 패널", "하부 패널", "결과", "SNR상(dB)", "SNR하(dB)", "점수", "수신기 시각(ms)", "지속(ms)", ...CH_, "클리핑", "잡음(mV)", "위치 기록"].join(",")];
+  return L.concat(d.shots.map((x) => { const c = x.cond || {}, t = x.stat || {}; return [x.no, x.time, x.tgt === "mq" ? "마네킹" : "표적지", x.id, x.zu || "", x.zl || "", NAME[x.res], x.su ? Math.round(x.su) : "", x.sl ? Math.round(x.sl) : "", x.pen ? PEN_SCORE : SCORE[x.res], x.rxT ?? "", x.dur ?? "", c.stage ?? "", c.dist ?? "", c.ang ?? "", c.pow ?? "", c.lux ?? "", t.clip ?? "", t.nz ?? "", x.asg ? "지정" : "수신기"].join(","); }));
 }
 function saveSetCsv(d) {
   const tag = [d.cond.stage.split(" ")[0], d.cond.dist && d.cond.dist + "m", d.cond.ang !== "" && d.cond.ang + "deg"].filter(Boolean).join("_");
@@ -764,14 +809,16 @@ $("btnArc").onclick = () => {
 
 // ---------- 화면 나눔(탭)
 function go(k) {
-  document.querySelectorAll(".screen").forEach((e) => e.classList.toggle("on", e.id === "scr-" + k));
+  if (k === "fire" || k === "mq") setTarget(k === "mq" ? "mq" : "paper");
+  const scr = k === "mq" ? "fire" : k;
+  document.querySelectorAll(".screen").forEach((e) => e.classList.toggle("on", e.id === "scr-" + scr));
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.go === k));
-  const sc = document.getElementById("scr-" + k); $("htab").textContent = sc ? sc.dataset.title : "";
+  const sc = document.getElementById("scr-" + scr); $("htab").textContent = k === "mq" ? "마네킹 테스트" : sc ? sc.dataset.title : "";
   try { localStorage.setItem("cewTab", k); } catch (e) {}
 }
 document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => go(b.dataset.go)));
 // 연결 표시를 머리줄에도: 처음 연결되면 사격 화면으로
-new MutationObserver(() => { const on = $("dot").classList.contains("on"); const was = $("hdot").classList.contains("on"); $("hdot").classList.toggle("on", on); if (on && !was) go("fire"); }).observe($("dot"), { attributes: true, attributeFilter: ["class"] });
+new MutationObserver(() => { const on = $("dot").classList.contains("on"); const was = $("hdot").classList.contains("on"); $("hdot").classList.toggle("on", on); if (on && !was) go(MODE === "mq" ? "mq" : "fire"); }).observe($("dot"), { attributes: true, attributeFilter: ["class"] });
 // 사격 화면의 요약 숫자 = 결과 화면 숫자
 function miniStats() { [["mN","sN"],["mV","sV"],["mP","sP"],["mM","sM"],["mS","sS"]].forEach(([a, b]) => { $(a).textContent = $(b).textContent; }); }
 new MutationObserver(miniStats).observe($("sN").parentElement.parentElement, { subtree: true, childList: true, characterData: true });
@@ -780,8 +827,8 @@ go(t0); miniStats();
 
 // ---------- CSV 저장
 function csv() {
-  const head = ["번호", "시각", "송신기", "상부 패널", "하부 패널", "감점", "과제 명중", "결과", "SNR상(dB)", "SNR하(dB)", "점수", "위치 기록"];
-  const lines = [TASK.on ? `훈련 과제,상부 ${TASK.u}번,하부 ${TASK.l}번` : "훈련 과제,없음", head.join(",")].concat(shots.map((x) => [x.no, x.time, x.id, x.zu || "", x.zl || "", x.pen ? "감점" : "", x.task ? "O" : "", NAME[x.res], Math.round(x.su || 0), Math.round(x.sl || 0), (x.pen ? PEN_SCORE : SCORE[x.res]), x.asg ? "지정" : "수신기"].join(",")));
+  const head = ["번호", "시각", "표적", "송신기", "상부 패널", "하부 패널", "감점", "과제 명중", "결과", "SNR상(dB)", "SNR하(dB)", "점수", "위치 기록"];
+  const lines = [TASK.on ? `훈련 과제,상부 ${TASK.u}번,하부 ${TASK.l}번` : "훈련 과제,없음", head.join(",")].concat(shots.map((x) => [x.no, x.time, x.tgt === "mq" ? "마네킹" : "표적지", x.id, x.zu || "", x.zl || "", x.pen ? "감점" : "", x.task ? "O" : "", NAME[x.res], Math.round(x.su || 0), Math.round(x.sl || 0), (x.pen ? PEN_SCORE : SCORE[x.res]), x.asg ? "지정" : "수신기"].join(",")));
   [0, 1, 2, 3].forEach((id) => { const s = summary(id); if (s.n) lines.push("", [id ? "송신기" + id : "합계", s.n + "발", "유효 " + s.full, "부분 " + s.part, "미명중 " + s.miss, "점수 " + s.score + "/" + s.max, "명중률 " + s.rate.toFixed(1) + "%"].join(",")); });
   const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv" });
   const a = document.createElement("a");
