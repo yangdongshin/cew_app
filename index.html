@@ -331,7 +331,7 @@ const zoneText = (x) => { const a = x.zu, b = x.zl; return a && b && a !== b ? `
 // ---------- 마네킹 표적 (2026-11-29 부착 사진 기준: 흉부 가로 스트립 · 오른팔 전완 · 오른쪽 허벅지 감은 패널)
 // zone 번호는 표적지에서 같은 부위 패널 번호를 그대로 써서 기록·점수 규칙이 표적지와 호환된다.
 // 수신기 zone 설정을 다르게 했다면 아래 번호만 바꾸면 된다. [zone, 이름, x1, y1, x2, y2, 회전]
-const MQ = [[5, "흉부", 238, 338, 348, 370, 0], [30, "오른팔 전완", 121, 402, 165, 446, 8], [19, "오른쪽 허벅지", 172, 655, 282, 713, 0]];
+const MQ = [[7, "흉부", 238, 338, 348, 370, 0], [30, "오른팔 전완", 121, 402, 165, 446, 8], [17, "오른쪽 허벅지", 172, 655, 282, 713, 0]];
 let MODE = "paper";
 try { MODE = localStorage.getItem("cewTgt") === "mq" ? "mq" : "paper"; } catch (e) {}
 const mqOf = (z) => MQ.find((q) => q[0] === z);
@@ -397,16 +397,15 @@ function onMapTap(e) {
 $("mapF").addEventListener("click", onMapTap); $("mapB").addEventListener("click", onMapTap);
 $("btnPick").onclick = () => { picking = picking ? 0 : 1; renderTask(); };
 $("btnTaskOff").onclick = () => { if (picking) picking = 0; else { TASK.on = !TASK.on; saveTask(); } renderTask(); render(); };
-if (MODE === "mq" && !(mqOf(TASK.u) && mqOf(TASK.l))) { TASK = { u: 5, l: 19, on: TASK.on }; saveTask(); }
+if (MODE === "mq" && !(mqOf(TASK.u) && mqOf(TASK.l))) { TASK = { u: 7, l: 17, on: TASK.on }; saveTask(); }
 // 표적 종류는 아래 메뉴(② 표적지 사격 / ③ 마네킹 테스트)로 고른다. 기록에는 발마다 표적 종류가 남는다.
 function setTarget(m) {
   m = m === "mq" ? "mq" : "paper";
-  $("tgtTxt").innerHTML = m === "mq" ? "표적: <b>마네킹 테스트</b> (흉부 5 · 오른팔 전완 30 · 오른쪽 허벅지 19)" : "표적: <b>표적지</b> (앞 1~32 · 뒤 33~64)";
+  $("tgtTxt").innerHTML = m === "mq" ? "표적: <b>마네킹 테스트</b> (흉부 7 · 오른팔 전완 30 · 오른쪽 허벅지 17)" : "표적: <b>표적지</b> (앞 1~32 · 뒤 33~64)";
   if (m === MODE && $("mapF").innerHTML) return;
   MODE = m;
   try { localStorage.setItem("cewTgt", MODE); } catch (er) {}
-  if (MODE === "mq" && !(mqOf(TASK.u) && mqOf(TASK.l))) { TASK = { u: 5, l: 19, on: TASK.on }; saveTask(); }
-  else if (MODE === "paper" && TASK.u === 5 && TASK.l === 19) { TASK = { u: 7, l: 17, on: TASK.on }; saveTask(); }
+  if (MODE === "mq" && !(mqOf(TASK.u) && mqOf(TASK.l))) { TASK = { u: 7, l: 17, on: TASK.on }; saveTask(); }
   picking = 0; drawTargets(); renderTask(); if (typeof render === "function") render();
 }
 $("chkOne").checked = ONE_RX;
