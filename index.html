@@ -175,6 +175,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
 .g-cd { font-size: 18px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .g-last { text-align: center; font-size: 15px; font-weight: 700; }
 .g-last.ok { color: #2fa84f; } .g-last.bad { color: #d63031; }
+.g-ctl button { font-size: 15px; padding: 10px 6px; font-weight: 800; }
 .g-btn { font-size: 18px !important; font-weight: 800; padding: 14px 8px !important; background: #e1a200 !important; color: #222 !important; }
 .fire.exp-on .task, .fire.exp-on #nextBox, .fire.exp-on #rowManual, .fire.exp-on #manHint, .fire.exp-on #cue { display: none !important; }
 /* 태블릿·가로 화면: 사격 화면을 좌우로 */
@@ -241,6 +242,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
         <h3>시작 전 점검 <span class="note">위에서부터 차례로</span></h3>
         <div id="prepList"></div>
         <div class="go wait" id="prepGo">-</div>
+        <div class="row g-ctl" id="prepCtl" hidden><button class="red" id="pStop">⏹ 실험 모드 끄기 (정답 순서 없음)</button></div>
       </div>
       <div class="guide" id="guide" hidden>
         <div class="g-phase" id="gPhase">-</div>
@@ -259,14 +261,16 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
         <button class="g-btn" id="gNone" hidden>빔이 꺼졌으면 눌러 확정 (정답 M)</button>
         <button class="gray" id="gStart" hidden style="font-size:13px;padding:8px">방금 빔은 시작 신호가 아니라 실제 1번 발이었음 (되돌리기)</button>
         <div class="g-last" id="gLast"></div>
+        <div class="row g-ctl"><button class="gray" id="gRestart">↺ 처음부터 다시</button><button class="red" id="gStop">⏹ 실험 중단</button></div>
+        <p class="hint" id="gCtlMsg" style="margin:0;text-align:center"></p>
       </div>
       <div class="banner" id="banner">대기 중</div>
       <div class="next" id="nextBox" hidden><span class="note" id="nextNo"></span><b id="nextTxt"></b><span class="note" id="expStat"></span></div>
       <div class="cue" id="cue" hidden></div>
       <div class="row" id="expBtns" hidden><button id="btnNone" class="gray">기록 없음으로 확정</button><button id="btnTrialUndo" class="gray">이전 발 취소</button></div>
       <p class="hint" id="expHint" hidden><b>[기록 없음으로 확정]</b> 정답이 M(둘 다 가림)인 발에서 빔이 꺼진 뒤, 다음 발사 전에 누름 · <b>[이전 발 취소]</b> 조준이 패널 밖·몸이 빔을 가림 등 원인이 분명한 실수일 때만</p>
-      <details class="help" id="fireHelp"><summary>❓ 사격 화면 사용법 (한 발 12초 주기)</summary><ol>
-        <li><b>시작</b>: 가리개를 치우고(두 패널 열기) 송신기 방아쇠 4번 + 3초 → 앱에 '시작 확인' → 첫 발까지 약 10초 안에 그림대로 가리기</li>
+      <details class="help" id="fireHelp"><summary>❓ 사격 화면 사용법 (한 발 10초 주기)</summary><ol>
+        <li><b>시작</b>: 가리개를 치우고(두 패널 열기) 송신기 방아쇠 4번 + 3초 → 앱에 '시작 확인' → 첫 발까지(30초) 조준 두 점 보정 → 그림대로 #1 가리기 → 물러나기</li>
         <li><b>0~5초 발사 중</b>: 아무것도 만지지 않기. 배너 초록 '상부+하부 감지' = 둘 다, 노랑 '상부 감지'/'하부 감지' = 하나만</li>
         <li><b>5~6초 빔 꺼짐</b>: 배너가 '#n 송신기1 유효/부분상/부분하'로 확정 · 진동 짧게 1번 = 정답과 일치, 길게 2번 = 불일치</li>
         <li><b>정답 M</b>이면 빔이 꺼진 뒤 [기록 없음으로 확정]</li>
@@ -348,7 +352,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     
     
     <div class="cond" style="grid-template-columns: 1fr 1fr 1fr">
-      <label>송신기 발사 간격(초)<input id="gPer" inputmode="decimal" placeholder="예: 15"></label>
+      <label>송신기 발사 간격(초)<input id="gPer" inputmode="decimal" placeholder="예: 10"></label>
       <label>첫 발까지(초)<input id="gFirst" inputmode="decimal" placeholder="예: 30"></label>
       <label>1발 발사 시간(초)<input id="gFire" inputmode="decimal" placeholder="예: 5"></label>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="gVoice" style="width:20px;height:20px"> 음성 안내</label>
@@ -557,7 +561,7 @@ function render() {
 const PAIR_MS = 1500, pend = {};
 function flushPend(id) { const p = pend[id]; if (p) { clearTimeout(p.timer); delete pend[id]; addShot(p.rec); } }
 function queueShot(rec) {
-  if (rec.id === 3 || (rec.res !== "U" && rec.res !== "L")) { flushPend(rec.id); addShot(rec); return; }
+  if (rec.id === 3 || MODE === "mq" || (rec.res !== "U" && rec.res !== "L")) { flushPend(rec.id); addShot(rec); return; }   // 마네킹(수신기 1대)은 짝을 기다리지 않고 바로 확정
   const p = pend[rec.id];
   if (p && p.rec.res !== rec.res) {
     clearTimeout(p.timer); delete pend[rec.id];
@@ -850,7 +854,7 @@ function autoTrial(rec) {
   if (!EXP.trials.length && !G.started) {   // 세트의 첫 판정 = 송신기 제스처(방아쇠 4번 + 3초)의 빔 → 기록하지 않고 시작 신호로 사용
     const now = Date.now(), per = (GS.per || 12) * 1000;
     G.started = true; G.startRec = rec; G.detT = now; G.judgedT = now; G.said = "";
-    G.fireT = now + (GS.first || 10) * 1000 - 1000 - per;   // 제스처가 끝난 뒤 송신기 '첫 발' 설정 시간에 첫 발 (첫 발이 감지되면 다시 맞춤)
+    G.fireT = now + (GS.first || 10) * 1000 - 1000;   // 첫 발 예정 시각 (제스처가 끝난 뒤 송신기 '첫 발까지' 설정 시간, 첫 발이 감지되면 다시 맞춤)
     rec.start = true; render();
     $("banner").textContent = "시작 신호 받음 (정답 대조에서 제외)"; $("banner").style.background = "#2f7de1";
     say(`시작 확인. 1번. ${coverOf(EXP.seq[0]).what}`);
@@ -860,7 +864,7 @@ function autoTrial(rec) {
   addTrial(rec);
 }
 // ---------- 실험 안내판: 지금 할 일(발사 중/가리개 바꾸기)과 다음 발 가리개를 크게 표시
-const GS = (() => { try { return Object.assign({ per: 12, first: 10, fire: 5, voice: true, autoM: true }, JSON.parse(localStorage.getItem("cewGuide") || "{}")); } catch (e) { return { per: 12, first: 10, fire: 5, voice: true, autoM: true }; } })();
+const GS = (() => { try { return Object.assign({ per: 10, first: 30, fire: 5, voice: true, autoM: true }, JSON.parse(localStorage.getItem("cewGuide") || "{}")); } catch (e) { return { per: 10, first: 30, fire: 5, voice: true, autoM: true }; } })();
 const saveGS = () => { try { localStorage.setItem("cewGuide", JSON.stringify(GS)); } catch (e) {} };
 const G = { fireT: 0, detT: 0, judgedT: 0, mDone: 0, said: "", last: null, started: false, startRec: null };
 const resetG = () => Object.assign(G, { fireT: 0, detT: 0, judgedT: 0, mDone: 0, said: "", started: false, startRec: null });
@@ -904,6 +908,14 @@ function updateGuide() {
   }
   if (!G.fireT) { $("gPhase").textContent = "다음 발을 기다리는 중"; $("gCd").textContent = ""; if (t === "M") $("gNone").hidden = false; return; }
   const FIRE = (GS.fire || 5) * 1000;
+  if (now < G.fireT) {      // 첫 발 전 대기 (첫 발까지 시간이 발사 간격보다 길어도 정확히 셈)
+    const r = Math.ceil((G.fireT - now) / 1000);
+    if (r <= 3) g.classList.add("warn-ph");
+    $("gPhase").textContent = r <= 3 ? "손 빼고 물러나세요 — 곧 첫 발" : n === 0 ? "시작 확인 ✓ — 조준 보정 → 그림처럼 가리기" : "지금 가리개 바꾸기";
+    $("gCd").textContent = `첫 발까지 ${r}초` + (r > 15 ? " · 조준 두 점 확인 (방아쇠 금지)" : r > 3 ? " · 지금 가리개 놓기" : "");
+    if (r <= 15) say(`${n + 1}번. ${c.what}`);
+    return;
+  }
   const k = Math.floor((now - G.fireT) / per), cyc = G.fireT + k * per, inC = now - cyc, rem = Math.ceil((per - inC) / 1000);
   const firing = inC < FIRE + 600 && G.judgedT < cyc;
   if (firing) {
@@ -962,6 +974,28 @@ $("prep").addEventListener("click", (e) => {
   const c = e.target.closest("[data-pm]"); if (c) { PREP_MAN[c.dataset.pm] = c.checked; updatePrep(); }
 });
 setInterval(() => { try { updatePrep(); } catch (e) {} }, 500);
+// 실험 중단 / 처음부터 다시 — 실수로 누르지 않도록 두 번 눌러야 실행
+function armBtn(btn, label, armed, act) {
+  if (btn.dataset.arm) { delete btn.dataset.arm; btn.textContent = label; act(); return; }
+  btn.dataset.arm = 1; btn.textContent = armed;
+  setTimeout(() => { if (btn.dataset.arm) { delete btn.dataset.arm; btn.textContent = label; } }, 3000);
+}
+function stopExp() {
+  closeSet(); resetG();
+  EXP.preset = ""; EXP.seq = ""; $("preset").value = "";
+  fillCond(); render(); condCheck();
+  $("banner").textContent = "실험 중단 — 송신기 방아쇠를 한 번 당겨 자동 발사를 멈추세요"; $("banner").style.background = "#d63031";
+  say("실험을 중단했습니다. 송신기 방아쇠를 한 번 당겨 멈추세요");
+}
+function restartExp() {
+  closeSet(); resetG(); render();
+  $("banner").textContent = "처음부터 다시 — 송신기를 멈추고(방아쇠 한 번) 시작 전 점검부터"; $("banner").style.background = "#2f7de1";
+  say("처음부터 다시 합니다. 송신기 방아쇠를 한 번 당겨 멈추세요");
+}
+$("gStop").onclick = (e) => armBtn(e.currentTarget, "⏹ 실험 중단", "한 번 더 누르면 중단 (지금까지 기록은 CSV로 저장)", stopExp);
+$("gRestart").onclick = (e) => armBtn(e.currentTarget, "↺ 처음부터 다시", "한 번 더 누르면 1번부터 다시", restartExp);
+$("pStop").onclick = (e) => armBtn(e.currentTarget, "⏹ 실험 모드 끄기 (정답 순서 없음)", "한 번 더 누르면 실험 모드 끄기", stopExp);
+setInterval(() => { $("prepCtl").hidden = !EXP.seq; }, 500);
 setInterval(updateGuide, 250);
 function renderExp() {
   const on = !!EXP.seq; $("nextBox").hidden = !on; $("expBtns").hidden = !on;
