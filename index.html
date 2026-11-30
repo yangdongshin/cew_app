@@ -276,7 +276,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     <section class="card exp" aria-label="실험 모드와 자동 저장">
     <h2>실험 모드 · 자동 저장 <span class="note">조건과 정답 순서를 고르면 결과를 자동으로 대조·저장합니다</span></h2>
     <details class="help" open><summary>❓ 실험 시작 순서 (송신기 자동 발사를 켜기 전에)</summary><ol>
-      <li><b>정답 순서</b> 선택 — 예: 마네킹 4.6 m 실험은 <b>'1단계 4.5 m (40발)'</b>. V·U·L·M이 각 10발씩 무작위로 섞인 40발입니다. 이름의 거리는 순서 이름일 뿐이라 실제 거리는 아래 칸에 적습니다</li>
+      <li><b>정답 순서</b> 선택 — 예: 마네킹 4.6 m(15 ft) 실험은 <b>'1단계 4.6 m · 15 ft (40발)'</b>. V·U·L·M이 각 10발씩 무작위로 섞인 40발입니다. 같은 거리에서 세트를 더 하려면 다른 정답 순서(3 m·6.4 m)를 골라 무작위 순서만 바꾸고 거리 칸은 실제 거리로 고칩니다</li>
       <li><b>단계</b> — 마네킹 시연은 <b>S3 시연</b> (정답 순서를 고르면 S1로 바뀌므로 다시 고르기)</li>
       <li><b>거리·입사각·메모·조도</b> 입력 — 예: 4.6 · 0 · 마네킹3병렬 · 312. 발마다 CSV에 함께 기록돼 논문 표의 실험 조건이 됩니다</li>
       <li>하단 <b>③ 마네킹 테스트</b>(또는 ② 표적지)로 가서 노란 '다음' 지시대로 가리개 → 송신기 방아쇠 4번 + 3초</li>
@@ -285,11 +285,11 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     <div class="cond">
       <label>정답 순서<select id="preset">
         <option value="">없음(훈련·시연)</option>
-        <option value="S1|3">1단계 3 m (40발)</option><option value="S1|4.5">1단계 4.5 m (40발)</option><option value="S1|6.5">1단계 6.5 m (40발)</option>
+        <option value="S1|3">1단계 3 m · 10 ft (40발)</option><option value="S1|4.6">1단계 4.6 m · 15 ft (40발)</option><option value="S1|6.4">1단계 6.4 m · 21 ft (40발)</option>
         <option value="S2|0">2단계 0° (10발)</option><option value="S2|30">2단계 30° (10발)</option><option value="S2|45">2단계 45° (10발)</option><option value="S2|60">2단계 60° (10발)</option>
       </select></label>
       <label>단계<select id="cStage"><option>훈련</option><option>S0 준비</option><option>S1 판정</option><option>S2 입사각</option><option>S3 시연</option></select></label>
-      <label>거리(m)<input id="cDist" inputmode="decimal" placeholder="예: 4.6"></label>
+      <label>거리(m) <span id="ftTxt"></span><input id="cDist" inputmode="decimal" placeholder="예: 4.6"></label>
       <label>입사각(°)<input id="cAng" inputmode="decimal" placeholder="예: 0"></label>
       <label>레이저 세기(메모)<input id="cPow" placeholder="예: 마네킹3병렬"></label>
       <label>조도(lx)<input id="cLux" inputmode="decimal" placeholder="예: 312"></label>
@@ -724,7 +724,8 @@ function demo() {
 // ---------- 실험 모드 · 자동 저장
 // 사격 기록·조건·정답 대조 결과를 발마다 휴대폰(localStorage)에 저장하고, 새로고침해도 복원한다.
 // '새 훈련'이나 정답 순서를 바꾸면 현재 세트를 보관함에 넣고 CSV를 자동으로 내려받는다.
-const SEQ = { "3": "LVLMLMULLUUUVLLVMMMUVVVUMVMULUULUMMLVMVV", "4.5": "LMUVMVMMMMULVVMLLLLVLUMVVUVUULUULVLMVUUM", "6.5": "VMVUUMVUMMMMVVULLUUUMVVLVLLLUMUVMLLLUVLM" };
+const SEQ = { "3": "LVLMLMULLUUUVLLVMMMUVVVUMVMULUULUMMLVMVV", "4.6": "LMUVMVMMMMULVVMLLLLVLUMVVUVUULUULVLMVUUM", "6.4": "VMVUUMVUMMMMVVULLUUUMVVLVLLLUMUVMLLLUVLM" };
+const SEQ_OLD = { "4.5": "4.6", "6.5": "6.4" };   // 예전 이름(4.5·6.5 m)으로 저장된 세트도 같은 순서로 이어서 쓰도록
 const TRUTH = { V: "V 양쪽 명중 — 가리개 없음", U: "U 상부만 — 하부 가리개", L: "L 하부만 — 상부 가리개", M: "M 미명중 — 둘 다 가리개" };
 const GOTN = { V: "유효", S: "단일", U: "부분상", L: "부분하", A: "따로접촉", M: "미명중", "": "없음" };
 let COND = { stage: "훈련", dist: "", ang: "", pow: "", lux: "" };
@@ -750,6 +751,7 @@ function restore() {
   try {
     const d = JSON.parse(localStorage.getItem(KS) || "null"); if (!d || d.v !== 2) return;
     shots = d.shots || []; COND = d.cond || COND; EXP = d.exp || EXP; START = d.start || START;
+    if (EXP.preset) { const [st, x] = EXP.preset.split("|"); if (SEQ_OLD[x]) EXP.preset = `${st}|${SEQ_OLD[x]}`; }
     if (shots.length || EXP.trials.length) { $("banner").textContent = `이전 기록 복원: 사격 ${shots.length}발 · 정답 대조 ${EXP.trials.length}발`; }
   } catch (e) {}
 }
@@ -794,13 +796,13 @@ function renderExp() {
 function presetSeq(v) {
   if (!v) return "";
   const [st, x] = v.split("|");
-  return st === "S1" ? SEQ[x] : "V".repeat(10);
+  return st === "S1" ? SEQ[SEQ_OLD[x] || x] : "V".repeat(10);
 }
 
 // CSV
 const dl = (name, lines) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-const CH_ = ["단계", "거리(m)", "입사각(°)", "세기", "조도(lx)"];
-const cv = (c) => [c.stage, c.dist, c.ang, c.pow, c.lux];
+const CH_ = ["단계", "거리(m)", "거리(ft)", "입사각(°)", "세기", "조도(lx)"];
+const cv = (c) => [c.stage, c.dist, c.dist ? ft(+c.dist) : "", c.ang, c.pow, c.lux];
 function expLines(d) {
   const T = d.exp.trials; if (!T.length) return [];
   const L = [`정답 대조,${d.exp.preset || "-"},시작 ${d.start}`, ["번호", "정답", "앱 결과", "일치", "중복", "SNR상(dB)", "SNR하(dB)", "사격 번호", "시각", ...CH_, "클리핑", "잡음(mV)"].join(",")]
@@ -816,7 +818,7 @@ function expLines(d) {
 }
 function shotLines(d) {
   const L = [["번호", "시각", "표적", "송신기", "상부 패널", "하부 패널", "결과", "SNR상(dB)", "SNR하(dB)", "점수", "수신기 시각(ms)", "지속(ms)", ...CH_, "클리핑", "잡음(mV)", "위치 기록"].join(",")];
-  return L.concat(d.shots.map((x) => { const c = x.cond || {}, t = x.stat || {}; return [x.no, x.time, x.tgt === "mq" ? "마네킹" : "표적지", x.id, x.zu || "", x.zl || "", NAME[x.res], x.su ? Math.round(x.su) : "", x.sl ? Math.round(x.sl) : "", x.pen ? PEN_SCORE : SCORE[x.res], x.rxT ?? "", x.dur ?? "", c.stage ?? "", c.dist ?? "", c.ang ?? "", c.pow ?? "", c.lux ?? "", t.clip ?? "", t.nz ?? "", x.asg ? "지정" : "수신기"].join(","); }));
+  return L.concat(d.shots.map((x) => { const c = x.cond || {}, t = x.stat || {}; return [x.no, x.time, x.tgt === "mq" ? "마네킹" : "표적지", x.id, x.zu || "", x.zl || "", NAME[x.res], x.su ? Math.round(x.su) : "", x.sl ? Math.round(x.sl) : "", x.pen ? PEN_SCORE : SCORE[x.res], x.rxT ?? "", x.dur ?? "", c.stage ?? "", c.dist ?? "", c.dist ? ft(+c.dist) : "", c.ang ?? "", c.pow ?? "", c.lux ?? "", t.clip ?? "", t.nz ?? "", x.asg ? "지정" : "수신기"].join(","); }));
 }
 function saveSetCsv(d) {
   const tag = [d.cond.stage.split(" ")[0], d.cond.dist && d.cond.dist + "m", d.cond.ang !== "" && d.cond.ang + "deg"].filter(Boolean).join("_");
@@ -835,13 +837,16 @@ $("preset").onchange = () => {
   if (v) { const [st, x] = v.split("|"); COND.stage = st === "S1" ? "S1 판정" : "S2 입사각"; if (st === "S1") { COND.dist = x; COND.ang = "0"; } else { COND.dist = "3"; COND.ang = x; } }
   if (v && MODE === "mq") COND.stage = "S3 시연";
   fillCond(); render(); condCheck();
-  if (v) $("condMsg").innerHTML = `<b style="color:#c0392b">정답 순서를 바꿨습니다.</b> 단계·거리(${COND.dist} m로 자동 입력됨)를 실제 조건으로 확인한 뒤 하단 <b>${MODE === "mq" ? "③ 마네킹 테스트" : "② 표적지 사격"}</b>로 이동하세요.`;
+  if (v) $("condMsg").innerHTML = `<b style="color:#c0392b">정답 순서를 바꿨습니다.</b> 단계·거리(${COND.dist} m = ${ft(+COND.dist || 0)} ft로 자동 입력됨)를 실제 조건으로 확인한 뒤 하단 <b>${MODE === "mq" ? "③ 마네킹 테스트" : "② 표적지 사격"}</b>로 이동하세요.`;
 };
+const ft = (m) => (m * 3.28084).toFixed(1);   // 1 m = 3.28084 ft
 function condCheck() {
+  const d = parseFloat($("cDist").value); $("ftTxt").textContent = d > 0 ? `= ${ft(d)} ft` : "";
   const miss = [["cDist", "거리"], ["cLux", "조도"]].filter(([k]) => !$(k).value).map(([, n]) => n);
-  $("condMsg").innerHTML = miss.length ? `<b style="color:#c0392b">아직 비어 있음: ${miss.join(", ")}</b> — 입력하면 발마다 CSV에 기록됩니다` : `입력된 조건: ${COND.stage} · ${COND.dist} m · ${COND.ang || 0}° · ${COND.pow || "메모 없음"} · ${COND.lux} lx`;
+  $("condMsg").innerHTML = miss.length ? `<b style="color:#c0392b">아직 비어 있음: ${miss.join(", ")}</b> — 입력하면 발마다 CSV에 기록됩니다` : `입력된 조건: ${COND.stage} · ${COND.dist} m (${ft(+COND.dist || 0)} ft) · ${COND.ang || 0}° · ${COND.pow || "메모 없음"} · ${COND.lux} lx`;
 }
 ["cStage", "cDist", "cAng", "cPow", "cLux"].forEach((k) => $(k).addEventListener("change", condCheck));
+$("cDist").addEventListener("input", condCheck);
 $("btnNone").onclick = () => addTrial(null);
 $("btnTrialUndo").onclick = () => { EXP.trials.pop(); EXP.lastT = 0; render(); };
 $("btnExpCsv").onclick = () => saveSetCsv(snapshot());
