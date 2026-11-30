@@ -150,6 +150,22 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
 .f-map .maps svg { flex: 1; min-height: 0; width: 100%; height: 100%; }
 .f-map .legend { font-size: 11px; gap: 2px 8px; }
 .f-map #zoneMsg { display: none; }
+/* 실험 안내판 (정답 대조 중 ③·② 화면 맨 위) */
+.guide { border-radius: 16px; padding: 10px 12px; border: 3px solid #2f7de1; background: var(--card); display: grid; gap: 6px; }
+.guide.fire-ph { border-color: #d63031; }
+.guide.warn-ph { border-color: #e1a200; }
+.g-phase { text-align: center; font-size: 22px; font-weight: 900; padding: 6px 4px; border-radius: 10px; background: #2f7de1; color: #fff; }
+.guide.fire-ph .g-phase { background: #d63031; }
+.guide.warn-ph .g-phase { background: #e1a200; color: #222; }
+.g-body { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; }
+.g-body svg { width: 96px; height: 150px; }
+.g-what { font-size: 26px; font-weight: 900; line-height: 1.2; }
+.g-what2 { font-size: 17px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.g-cd { font-size: 18px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.g-last { text-align: center; font-size: 15px; font-weight: 700; }
+.g-last.ok { color: #2fa84f; } .g-last.bad { color: #d63031; }
+.g-btn { font-size: 18px !important; font-weight: 800; padding: 14px 8px !important; background: #e1a200 !important; color: #222 !important; }
+.fire.exp-on .task, .fire.exp-on #nextBox, .fire.exp-on #rowManual, .fire.exp-on #manHint, .fire.exp-on #cue { display: none !important; }
 /* 태블릿·가로 화면: 사격 화면을 좌우로 */
 @media (min-width: 760px) {
   .fire.on { display: grid; grid-template-columns: minmax(300px, 1fr) 1.1fr; align-items: stretch; }
@@ -210,6 +226,23 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
   </section>
   <section class="screen fire" id="scr-fire" data-title="표적지 사격">
     <div class="f-top">
+      <div class="guide" id="guide" hidden>
+        <div class="g-phase" id="gPhase">-</div>
+        <div class="g-body">
+          <svg viewBox="0 0 96 150" aria-hidden="true">
+            <circle cx="48" cy="14" r="10" fill="#9aa3ad"/>
+            <rect x="30" y="26" width="36" height="52" rx="8" fill="#9aa3ad"/>
+            <rect x="32" y="76" width="14" height="70" rx="6" fill="#9aa3ad"/><rect x="50" y="76" width="14" height="70" rx="6" fill="#9aa3ad"/>
+            <rect id="gU" x="26" y="34" width="44" height="18" rx="3" stroke="#fff" stroke-width="2"/>
+            <text id="gUt" x="48" y="47" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">상부</text>
+            <rect id="gL" x="26" y="94" width="44" height="18" rx="3" stroke="#fff" stroke-width="2"/>
+            <text id="gLt" x="48" y="107" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">하부</text>
+          </svg>
+          <div><div class="g-what" id="gWhat">-</div><div class="g-what2" id="gWhat2"></div><div class="g-cd" id="gCd"></div></div>
+        </div>
+        <button class="g-btn" id="gNone" hidden>빔이 꺼졌으면 눌러 확정 (정답 M)</button>
+        <div class="g-last" id="gLast"></div>
+      </div>
       <div class="banner" id="banner">대기 중</div>
       <div class="next" id="nextBox" hidden><span class="note" id="nextNo"></span><b id="nextTxt"></b><span class="note" id="expStat"></span></div>
       <div class="cue" id="cue" hidden></div>
@@ -230,8 +263,8 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
       <div class="row"><button id="btnPick" class="blue">과제 패널 정하기</button><button id="btnTaskOff" class="gray">과제 끄기</button></div>
       <label class="note" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="chkOne" style="width:18px;height:18px;margin:0"> 수신기 1대 모드: 상부 탐침 → 과제 상부 패널, 하부 탐침 → 과제 하부 패널로 기록</label>
     </div>
-      <div class="row"><button id="btnMiss" class="red">미명중 추가</button><button id="btnUndo" class="gray">되돌리기</button></div>
-      <p class="hint">[미명중 추가] 빗나간 사격을 손으로 기록 · [되돌리기] 마지막 사격 기록 삭제 — <b>훈련용</b>(정답 대조 실험 중에는 쓰지 않음)</p>
+      <div class="row" id="rowManual"><button id="btnMiss" class="red">미명중 추가</button><button id="btnUndo" class="gray">되돌리기</button></div>
+      <p class="hint" id="manHint">[미명중 추가] 빗나간 사격을 손으로 기록 · [되돌리기] 마지막 사격 기록 삭제 — <b>훈련용</b>(정답 대조 실험 중에는 쓰지 않음)</p>
     </div>
     <div class="f-map">
       <div class="maps" id="maps"><figure><figcaption id="capF">앞면 1~32</figcaption><svg id="mapF" viewBox="78 28 430 990" role="img" aria-label="앞면 표적"></svg></figure>
@@ -296,6 +329,12 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     </div>
     
     
+    <div class="cond" style="grid-template-columns: 1fr 1fr 1fr">
+      <label>송신기 발사 간격(초)<input id="gPer" inputmode="decimal" placeholder="예: 12"></label>
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="gVoice" style="width:20px;height:20px"> 음성 안내</label>
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="gAutoM" style="width:20px;height:20px"> 정답 M 자동 확정</label>
+    </div>
+    <p class="hint">안내판은 송신기 자동 발사 간격(펌웨어 기본 12초)으로 다음 발사까지 남은 시간을 셉니다. <b>음성 안내</b>는 다음 발에 가릴 곳을 말로 알려 주고, <b>M 자동 확정</b>은 정답이 M인 발의 발사 시간이 지나면 [기록 없음으로 확정]을 대신 누릅니다.</p>
     <p class="hint" id="stageMsg"></p>
     <details class="help"><summary>❓ 단계(훈련·S0~S3)는 무엇인가요?</summary><ul>
       <li><b>훈련</b> — 실험이 아닌 일반 사격 훈련·연습. 정답 대조 없음</li>
@@ -529,6 +568,7 @@ function addShot(rec) {
 const LIVE = {}, UPF = { 1: 2000, 2: 4000 }, LOF = { 1: 3000, 2: 5000 };
 function liveOn(tx, hz) {
   if (!UPF[tx] || (hz !== UPF[tx] && hz !== LOF[tx])) return;
+  { const now = Date.now(); if (now - G.detT > 6000) G.fireT = now - 300; G.detT = now; }   // 실제 발사 시각으로 안내판 시계를 맞춤
   const s = LIVE[tx] || (LIVE[tx] = { u: false, l: false });
   const was = s.u && s.l;
   if (hz === UPF[tx]) s.u = true; else s.l = true;
@@ -779,6 +819,9 @@ function addTrial(rec) {
   const t = EXP.seq[i], g = rec ? rec.res : "";
   EXP.trials.push({ k: i + 1, truth: t, got: g, ok: okOf(t, g), su: rec ? Math.round(rec.su || 0) : "", sl: rec ? Math.round(rec.sl || 0) : "", shot: rec ? rec.no : "", extra: 0, time: new Date().toLocaleTimeString(), cond: { ...COND }, stat: { ...LSTAT } });
   EXP.lastT = rec ? Date.now() : 0;   // '기록 없음' 확정 직후의 사격은 중복으로 보지 않음
+  G.judgedT = Date.now(); G.said = "";
+  if (rec) { const now = Date.now(); if (now - G.detT > 6000) G.fireT = now - (rec.dur || 5000) - 900; G.detT = now; }   // ON 신호를 놓쳤을 때도 시계 맞춤
+  if (GS.voice) say(EXP.trials[i].ok ? "일치" : "불일치");
   if (navigator.vibrate) try { navigator.vibrate(EXP.trials[i].ok ? 80 : [200, 80, 200]); } catch (e) {}
   render();
 }
@@ -787,6 +830,70 @@ function autoTrial(rec) {
   if (Date.now() - EXP.lastT < 3000 && EXP.trials.length) { EXP.trials[EXP.trials.length - 1].extra++; render(); return; }  // 같은 발의 중복 기록
   addTrial(rec);
 }
+// ---------- 실험 안내판: 지금 할 일(발사 중/가리개 바꾸기)과 다음 발 가리개를 크게 표시
+const GS = (() => { try { return Object.assign({ per: 12, voice: true, autoM: true }, JSON.parse(localStorage.getItem("cewGuide") || "{}")); } catch (e) { return { per: 12, voice: true, autoM: true }; } })();
+const saveGS = () => { try { localStorage.setItem("cewGuide", JSON.stringify(GS)); } catch (e) {} };
+const G = { fireT: 0, detT: 0, judgedT: 0, mDone: 0, said: "", last: null };
+function coverOf(t) {
+  const mq = MODE === "mq", U = mq ? "흉부" : "상부 패널", L = mq ? "허벅지" : "하부 패널";
+  return { V: { u: 0, l: 0, what: "가리개 없음", what2: `${U}·${L} 모두 열기` },
+           U: { u: 0, l: 1, what: `${L} 가리기`, what2: `${U}는 열기 (상부만 맞히기)` },
+           L: { u: 1, l: 0, what: `${U} 가리기`, what2: `${L}는 열기 (하부만 맞히기)` },
+           M: { u: 1, l: 1, what: "둘 다 가리기", what2: `${U}·${L} 모두 덮기 (빗나감)` } }[t];
+}
+function say(txt) {
+  if (!GS.voice || !window.speechSynthesis || G.said === txt) return; G.said = txt;
+  try { const u = new SpeechSynthesisUtterance(txt); u.lang = "ko-KR"; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {}
+}
+function drawCover(c) {
+  const set = (id, cov) => { $(id).setAttribute("fill", cov ? "#111" : "#2fa84f"); $(id + "t").textContent = cov ? "가림" : "열기"; };
+  set("gU", c.u); set("gL", c.l);
+}
+function updateGuide() {
+  const on = !!EXP.seq && $("scr-fire").classList.contains("on");
+  $("scr-fire").classList.toggle("exp-on", !!EXP.seq);
+  $("guide").hidden = !EXP.seq; if (!EXP.seq) return;
+  const n = EXP.trials.length, N = EXP.seq.length, g = $("guide"), now = Date.now(), per = (GS.per || 12) * 1000;
+  g.classList.remove("fire-ph", "warn-ph"); $("gNone").hidden = true;
+  const last = EXP.trials[n - 1];
+  $("gLast").className = "g-last" + (last ? (last.ok ? " ok" : " bad") : "");
+  $("gLast").textContent = last ? `직전 #${last.k}: 정답 ${last.truth} · 앱 ${GOTN[last.got]} → ${last.ok ? "✓ 일치" : "✗ 불일치"}   (일치 ${EXP.trials.filter((x) => x.ok).length}/${n})` : "";
+  if (n >= N) { $("gPhase").textContent = "완료 — ⑤ 실험·설정 → [실험 기록 CSV]"; drawCover({ u: 0, l: 0 }); $("gWhat").textContent = `${N}발 끝`; $("gWhat2").textContent = "송신기는 자동으로 멈춥니다"; $("gCd").textContent = ""; say("완료. 실험 기록을 저장하세요"); return; }
+  const t = EXP.seq[n], c = coverOf(t); drawCover(c);
+  $("gWhat").textContent = `#${n + 1}: ${c.what}`; $("gWhat2").textContent = c.what2;
+  if (!G.fireT) {           // 아직 발사를 한 번도 감지하지 못함 → 시작 안내
+    $("gPhase").textContent = n === 0 ? "시작: 두 패널 모두 가리고 → 방아쇠 4번 + 3초" : "다음 발을 기다리는 중";
+    $("gCd").textContent = n === 0 ? "삐삐삐 뒤 10초 안에 그림처럼 바꾸기" : "";
+    if (t === "M") $("gNone").hidden = false;
+    return;
+  }
+  const k = Math.floor((now - G.fireT) / per), cyc = G.fireT + k * per, inC = now - cyc, rem = Math.ceil((per - inC) / 1000);
+  const firing = inC < 5600 && G.judgedT < cyc;
+  if (firing) {
+    g.classList.add("fire-ph"); $("gPhase").textContent = "발사 중 — 만지지 마세요";
+    $("gCd").textContent = `빔 꺼질 때까지 ${Math.max(0, Math.ceil((5600 - inC) / 1000))}초`;
+    if (t === "M") $("gNone").hidden = true;
+    return;
+  }
+  if (G.judgedT < cyc) {    // 이번 발사의 판정이 아직 없음
+    if (t === "M" && inC >= 6500) {      // 정답 M: 빔이 꺼졌는데 판정 없음 = 정상 → 확정 (자동 또는 버튼)
+      if (GS.autoM && G.mDone !== cyc && now - G.detT < 6 * per) { G.mDone = cyc; addTrial(null); EXP.lastT = 0; G.judgedT = now; return; }
+      $("gNone").hidden = false;
+    }
+    g.classList.add("warn-ph");
+    $("gPhase").textContent = t === "M" ? "빔이 꺼졌으면 확정 (정답 M)" : inC < 9000 ? "판정 기다리는 중…" : "판정이 오지 않음 — 빗나갔나요?";
+    $("gCd").textContent = `다음 발사까지 ${rem}초`;
+    if (t !== "M" && inC >= 9000) { $("gNone").hidden = false; $("gNone").textContent = "빗나감으로 기록 (기록 없음 확정)"; }
+    return;
+  }
+  $("gNone").textContent = "빔이 꺼졌으면 눌러 확정 (정답 M)";
+  const soon = rem <= 3;
+  if (soon) g.classList.add("warn-ph");
+  $("gPhase").textContent = soon ? "손 빼고 물러나세요 — 곧 발사" : "지금 가리개 바꾸기";
+  $("gCd").textContent = `다음 발사까지 ${rem}초`;
+  say(`${n + 1}번. ${c.what}`);
+}
+setInterval(updateGuide, 250);
 function renderExp() {
   const on = !!EXP.seq; $("nextBox").hidden = !on; $("expBtns").hidden = !on;
   if (!on) { $("cue").hidden = true; $("expHint").hidden = true; return; }
@@ -840,7 +947,7 @@ function closeSet() {           // 현재 세트를 보관하고 CSV 자동 저�
   shots = []; EXP = { preset: EXP.preset, seq: EXP.seq, trials: [], lastT: 0 }; START = new Date().toISOString();
 }
 $("preset").onchange = () => {
-  closeSet();
+  closeSet(); G.fireT = 0; G.detT = 0; G.judgedT = 0; G.said = "";
   const v = $("preset").value; EXP.preset = v; EXP.seq = presetSeq(v);
   if (v) { const [st, x] = v.split("|"); COND.stage = st === "S1" ? "S1 판정" : "S2 입사각"; if (st === "S1") { COND.dist = x; COND.ang = "0"; } else { COND.dist = "3"; COND.ang = x; } }
   if (v && MODE === "mq") COND.stage = "S3 시연";
@@ -912,6 +1019,11 @@ $("btnCsv").onclick = () => { csv(); };
 document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && chr) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (e) {} } });
 if (!navigator.bluetooth) $("nobt").hidden = false;
 restore(); fillCond(); condCheck();
+$("gNone").onclick = () => { addTrial(null); EXP.lastT = 0; G.judgedT = Date.now(); };
+$("gPer").value = GS.per; $("gVoice").checked = GS.voice; $("gAutoM").checked = GS.autoM;
+$("gPer").onchange = () => { const v = parseFloat($("gPer").value); if (v >= 3 && v <= 120) GS.per = v; $("gPer").value = GS.per; saveGS(); };
+$("gVoice").onchange = () => { GS.voice = $("gVoice").checked; saveGS(); if (GS.voice) { G.said = ""; say("음성 안내를 켰습니다"); } };
+$("gAutoM").onchange = () => { GS.autoM = $("gAutoM").checked; saveGS(); };
 render();
 // 앱 설치(홈 화면 아이콘) · 오프라인 실행용 서비스 워커
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
