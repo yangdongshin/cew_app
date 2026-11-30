@@ -150,6 +150,17 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
 .f-map .maps svg { flex: 1; min-height: 0; width: 100%; height: 100%; }
 .f-map .legend { font-size: 11px; gap: 2px 8px; }
 .f-map #zoneMsg { display: none; }
+/* 시작 전 점검 카드 */
+.prep { border-radius: 16px; padding: 10px 12px; border: 3px solid #6b7580; background: var(--card); display: grid; gap: 4px; }
+.prep h3 { margin: 0 0 2px; font-size: 18px; }
+.prep .pi { display: grid; grid-template-columns: 30px 1fr auto; gap: 6px; align-items: center; font-size: 15px; padding: 5px 0; border-top: 1px solid var(--line); }
+.prep .pi b.st { font-size: 20px; text-align: center; }
+.prep .pi.ok { color: var(--muted); } .prep .pi.ok b.st { color: #2fa84f; }
+.prep .pi.todo b.st { color: #d63031; }
+.prep .pi button { font-size: 13px; padding: 6px 10px; }
+.prep .pi input { width: 22px; height: 22px; }
+.prep .go { font-size: 17px; font-weight: 900; text-align: center; padding: 8px; border-radius: 10px; background: #2fa84f; color: #fff; }
+.prep .go.wait { background: #6b7580; }
 /* 실험 안내판 (정답 대조 중 ③·② 화면 맨 위) */
 .guide { border-radius: 16px; padding: 10px 12px; border: 3px solid #2f7de1; background: var(--card); display: grid; gap: 6px; }
 .guide.fire-ph { border-color: #d63031; }
@@ -226,6 +237,11 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
   </section>
   <section class="screen fire" id="scr-fire" data-title="표적지 사격">
     <div class="f-top">
+      <div class="prep" id="prep" hidden>
+        <h3>시작 전 점검 <span class="note">위에서부터 차례로</span></h3>
+        <div id="prepList"></div>
+        <div class="go wait" id="prepGo">-</div>
+      </div>
       <div class="guide" id="guide" hidden>
         <div class="g-phase" id="gPhase">-</div>
         <div class="g-body">
@@ -332,11 +348,13 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     
     
     <div class="cond" style="grid-template-columns: 1fr 1fr 1fr">
-      <label>송신기 발사 간격(초)<input id="gPer" inputmode="decimal" placeholder="예: 12"></label>
+      <label>송신기 발사 간격(초)<input id="gPer" inputmode="decimal" placeholder="예: 15"></label>
+      <label>첫 발까지(초)<input id="gFirst" inputmode="decimal" placeholder="예: 30"></label>
+      <label>1발 발사 시간(초)<input id="gFire" inputmode="decimal" placeholder="예: 5"></label>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="gVoice" style="width:20px;height:20px"> 음성 안내</label>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="gAutoM" style="width:20px;height:20px"> 정답 M 자동 확정</label>
     </div>
-    <p class="hint">안내판은 송신기 자동 발사 간격(펌웨어 기본 12초)으로 다음 발사까지 남은 시간을 셉니다. <b>음성 안내</b>는 다음 발에 가릴 곳을 말로 알려 주고, <b>M 자동 확정</b>은 정답이 M인 발의 발사 시간이 지나면 [기록 없음으로 확정]을 대신 누릅니다.</p>
+    <p class="hint"><b>두 값은 송신기 설정과 같아야 합니다</b> — 송신기 시리얼 <b>auto 10 40 30</b>(간격 10초 · 40발 · 첫 발 30초)·<b>firems 5000</b>(1발 5초) → save 이면 여기도 10 · 30 · 5. 안내판은 송신기 자동 발사 간격으로 다음 발사까지 남은 시간을 셉니다. <b>음성 안내</b>는 다음 발에 가릴 곳을 말로 알려 주고, <b>M 자동 확정</b>은 정답이 M인 발의 발사 시간이 지나면 [기록 없음으로 확정]을 대신 누릅니다.</p>
     <p class="hint" id="stageMsg"></p>
     <details class="help"><summary>❓ 단계(훈련·S0~S3)는 무엇인가요?</summary><ul>
       <li><b>훈련</b> — 실험이 아닌 일반 사격 훈련·연습. 정답 대조 없음</li>
@@ -832,7 +850,7 @@ function autoTrial(rec) {
   if (!EXP.trials.length && !G.started) {   // 세트의 첫 판정 = 송신기 제스처(방아쇠 4번 + 3초)의 빔 → 기록하지 않고 시작 신호로 사용
     const now = Date.now(), per = (GS.per || 12) * 1000;
     G.started = true; G.startRec = rec; G.detT = now; G.judgedT = now; G.said = "";
-    G.fireT = now + 9000 - per;                // 제스처가 끝난 뒤 약 10초에 첫 발 (첫 발이 감지되면 다시 맞춤)
+    G.fireT = now + (GS.first || 10) * 1000 - 1000 - per;   // 제스처가 끝난 뒤 송신기 '첫 발' 설정 시간에 첫 발 (첫 발이 감지되면 다시 맞춤)
     rec.start = true; render();
     $("banner").textContent = "시작 신호 받음 (정답 대조에서 제외)"; $("banner").style.background = "#2f7de1";
     say(`시작 확인. 1번. ${coverOf(EXP.seq[0]).what}`);
@@ -842,7 +860,7 @@ function autoTrial(rec) {
   addTrial(rec);
 }
 // ---------- 실험 안내판: 지금 할 일(발사 중/가리개 바꾸기)과 다음 발 가리개를 크게 표시
-const GS = (() => { try { return Object.assign({ per: 12, voice: true, autoM: true }, JSON.parse(localStorage.getItem("cewGuide") || "{}")); } catch (e) { return { per: 12, voice: true, autoM: true }; } })();
+const GS = (() => { try { return Object.assign({ per: 12, first: 10, fire: 5, voice: true, autoM: true }, JSON.parse(localStorage.getItem("cewGuide") || "{}")); } catch (e) { return { per: 12, first: 10, fire: 5, voice: true, autoM: true }; } })();
 const saveGS = () => { try { localStorage.setItem("cewGuide", JSON.stringify(GS)); } catch (e) {} };
 const G = { fireT: 0, detT: 0, judgedT: 0, mDone: 0, said: "", last: null, started: false, startRec: null };
 const resetG = () => Object.assign(G, { fireT: 0, detT: 0, judgedT: 0, mDone: 0, said: "", started: false, startRec: null });
@@ -876,6 +894,7 @@ function updateGuide() {
   $("gStart").hidden = !(n === 0 && G.started);
   if (n === 0 && !G.started) {   // 시작 전: 패널을 연 채 제스처 → 그 빔이 시작 신호
     const live = now - G.detT < 6000;
+    g.hidden = !live;          // 시작 전에는 '시작 전 점검' 카드가 안내하고, 제스처 빔이 들어오면 안내판으로 전환
     drawCover({ u: 0, l: 0 });
     $("gPhase").textContent = live ? "시작 신호 받는 중… (빔 4초)" : "시작: 가리개 치우고 → 송신기 방아쇠 4번 + 3초";
     $("gWhat").textContent = "두 패널 모두 열기";
@@ -884,23 +903,24 @@ function updateGuide() {
     return;
   }
   if (!G.fireT) { $("gPhase").textContent = "다음 발을 기다리는 중"; $("gCd").textContent = ""; if (t === "M") $("gNone").hidden = false; return; }
+  const FIRE = (GS.fire || 5) * 1000;
   const k = Math.floor((now - G.fireT) / per), cyc = G.fireT + k * per, inC = now - cyc, rem = Math.ceil((per - inC) / 1000);
-  const firing = inC < 5600 && G.judgedT < cyc;
+  const firing = inC < FIRE + 600 && G.judgedT < cyc;
   if (firing) {
     g.classList.add("fire-ph"); $("gPhase").textContent = "발사 중 — 만지지 마세요";
-    $("gCd").textContent = `빔 꺼질 때까지 ${Math.max(0, Math.ceil((5600 - inC) / 1000))}초`;
+    $("gCd").textContent = `빔 꺼질 때까지 ${Math.max(0, Math.ceil((FIRE + 600 - inC) / 1000))}초`;
     if (t === "M") $("gNone").hidden = true;
     return;
   }
   if (G.judgedT < cyc) {    // 이번 발사의 판정이 아직 없음
-    if (t === "M" && inC >= 6500) {      // 정답 M: 빔이 꺼졌는데 판정 없음 = 정상 → 확정 (자동 또는 버튼)
+    if (t === "M" && inC >= FIRE + 1500) {      // 정답 M: 빔이 꺼졌는데 판정 없음 = 정상 → 확정 (자동 또는 버튼)
       if (GS.autoM && G.mDone !== cyc && now - G.detT < 6 * per) { G.mDone = cyc; addTrial(null); EXP.lastT = 0; G.judgedT = now; return; }
       $("gNone").hidden = false;
     }
     g.classList.add("warn-ph");
-    $("gPhase").textContent = t === "M" ? "빔이 꺼졌으면 확정 (정답 M)" : inC < 9000 ? "판정 기다리는 중…" : "판정이 오지 않음 — 빗나갔나요?";
+    $("gPhase").textContent = t === "M" ? "빔이 꺼졌으면 확정 (정답 M)" : inC < FIRE + 4000 ? "판정 기다리는 중…" : "판정이 오지 않음 — 빗나갔나요?";
     $("gCd").textContent = `다음 발사까지 ${rem}초`;
-    if (t !== "M" && inC >= 9000) { $("gNone").hidden = false; $("gNone").textContent = "빗나감으로 기록 (기록 없음 확정)"; }
+    if (t !== "M" && inC >= FIRE + 4000) { $("gNone").hidden = false; $("gNone").textContent = "빗나감으로 기록 (기록 없음 확정)"; }
     return;
   }
   $("gNone").textContent = "빔이 꺼졌으면 눌러 확정 (정답 M)";
@@ -910,6 +930,38 @@ function updateGuide() {
   $("gCd").textContent = `다음 발사까지 ${rem}초`;
   say(`${n + 1}번. ${c.what}`);
 }
+const PREP_MAN = {};   // 손으로 확인하는 항목 (이 화면을 여는 동안만 기억)
+function updatePrep() {
+  const show = $("scr-fire").classList.contains("on") && !EXP.trials.length && !G.started;
+  $("prep").hidden = !show; if (!show) return;
+  const link = $("dot").classList.contains("on");
+  const cond = /^S3/.test(COND.stage) && +COND.dist > 0 && +COND.lux > 0;
+  const items = [
+    ["a", link, "수신기 전원 켜고 블루투스 연결", "① 연결·점검 → [수신기 연결] → HMSOFT", "conn"],
+    ["a", MODE === "mq", "마네킹 테스트 화면에서 진행", "하단 ③ 마네킹 테스트를 누르기", "mq"],
+    ["a", !!EXP.seq, "정답 순서 고르기", "⑤ → [정답 순서] '1단계 3 m · 10 ft (40발)' 등", "exp"],
+    ["a", cond, "조건 입력 (단계 S3 · 거리 · 조도)", "⑤ → 단계 S3 시연 · 거리 · 조도 칸", "exp"],
+    ["m", "pw", "송신기 전원 켜기 → 조준 레이저 두 점이 보임", "장전음 삐-삐↑. 점이 안 보이면 aim on"],
+    ["m", "set", `송신기 설정 = 앱 설정 (간격 ${GS.per}초 · 첫 발 ${GS.first}초 · 1발 ${GS.fire}초)`, `송신기 시리얼 auto ${GS.per} 40 ${GS.first} · firems ${GS.fire * 1000} → save 했는지`],
+    ["m", "aim", "두 점이 흉부·하부 패널 위에 오도록 송신기 정렬·고정", "조준 레이저는 기록되지 않음 — 충분히 맞추기"],
+    ["m", "cov", "가리개 모두 치우기 (두 패널 열기)", "제스처 빔이 '시작 신호'가 됨"]
+  ];
+  let first = -1;
+  $("prepList").innerHTML = items.map(([k, v, t, h, go], i) => {
+    const ok = k === "a" ? v : !!PREP_MAN[v];
+    if (!ok && first < 0) first = i;
+    const right = k === "a" ? (ok ? "" : `<button class="gray" data-pgo="${go}">이동</button>`) : `<input type="checkbox" data-pm="${v}" ${ok ? "checked" : ""}>`;
+    return `<div class="pi ${ok ? "ok" : "todo"}"><b class="st">${ok ? "✓" : i + 1}</b><div><b>${t}</b><div class="note">${h}</div></div>${right}</div>`;
+  }).join("");
+  const all = first < 0;
+  $("prepGo").className = "go" + (all ? "" : " wait");
+  $("prepGo").textContent = all ? "준비 완료 → 송신기 방아쇠 빠르게 4번 + 3초" : `${first + 1}번부터 확인하세요`;
+}
+$("prep").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pgo]"); if (b) go(b.dataset.pgo);
+  const c = e.target.closest("[data-pm]"); if (c) { PREP_MAN[c.dataset.pm] = c.checked; updatePrep(); }
+});
+setInterval(() => { try { updatePrep(); } catch (e) {} }, 500);
 setInterval(updateGuide, 250);
 function renderExp() {
   const on = !!EXP.seq; $("nextBox").hidden = !on; $("expBtns").hidden = !on;
@@ -1041,6 +1093,10 @@ if (!navigator.bluetooth) $("nobt").hidden = false;
 restore(); fillCond(); condCheck();
 $("gNone").onclick = () => { addTrial(null); EXP.lastT = 0; G.judgedT = Date.now(); };
 $("gStart").onclick = () => { if (G.startRec && !EXP.trials.length) { G.startRec.start = false; addTrial(G.startRec); } };
+$("gFire").value = GS.fire;
+$("gFire").onchange = () => { const v = parseFloat($("gFire").value); if (v >= 0.5 && v <= 30) GS.fire = v; $("gFire").value = GS.fire; saveGS(); };
+$("gFirst").value = GS.first;
+$("gFirst").onchange = () => { const v = parseFloat($("gFirst").value); if (v >= 0 && v <= 120) GS.first = v; $("gFirst").value = GS.first; saveGS(); };
 $("gPer").value = GS.per; $("gVoice").checked = GS.voice; $("gAutoM").checked = GS.autoM;
 $("gPer").onchange = () => { const v = parseFloat($("gPer").value); if (v >= 3 && v <= 120) GS.per = v; $("gPer").value = GS.per; saveGS(); };
 $("gVoice").onchange = () => { GS.voice = $("gVoice").checked; saveGS(); if (GS.voice) { G.said = ""; say("음성 안내를 켰습니다"); } };
