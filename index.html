@@ -241,6 +241,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
           <div><div class="g-what" id="gWhat">-</div><div class="g-what2" id="gWhat2"></div><div class="g-cd" id="gCd"></div></div>
         </div>
         <button class="g-btn" id="gNone" hidden>빔이 꺼졌으면 눌러 확정 (정답 M)</button>
+        <button class="gray" id="gStart" hidden style="font-size:13px;padding:8px">방금 빔은 시작 신호가 아니라 실제 1번 발이었음 (되돌리기)</button>
         <div class="g-last" id="gLast"></div>
       </div>
       <div class="banner" id="banner">대기 중</div>
@@ -249,6 +250,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
       <div class="row" id="expBtns" hidden><button id="btnNone" class="gray">기록 없음으로 확정</button><button id="btnTrialUndo" class="gray">이전 발 취소</button></div>
       <p class="hint" id="expHint" hidden><b>[기록 없음으로 확정]</b> 정답이 M(둘 다 가림)인 발에서 빔이 꺼진 뒤, 다음 발사 전에 누름 · <b>[이전 발 취소]</b> 조준이 패널 밖·몸이 빔을 가림 등 원인이 분명한 실수일 때만</p>
       <details class="help" id="fireHelp"><summary>❓ 사격 화면 사용법 (한 발 12초 주기)</summary><ol>
+        <li><b>시작</b>: 가리개를 치우고(두 패널 열기) 송신기 방아쇠 4번 + 3초 → 앱에 '시작 확인' → 첫 발까지 약 10초 안에 그림대로 가리기</li>
         <li><b>0~5초 발사 중</b>: 아무것도 만지지 않기. 배너 초록 '상부+하부 감지' = 둘 다, 노랑 '상부 감지'/'하부 감지' = 하나만</li>
         <li><b>5~6초 빔 꺼짐</b>: 배너가 '#n 송신기1 유효/부분상/부분하'로 확정 · 진동 짧게 1번 = 정답과 일치, 길게 2번 = 불일치</li>
         <li><b>정답 M</b>이면 빔이 꺼진 뒤 [기록 없음으로 확정]</li>
@@ -295,7 +297,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     <p class="note" style="margin:0">유효 적중 10점 · 부분 적중 5점 · 미명중 0점 · 감점 패널(앞 1~4, 13·14) 적중 <span id="penTxt">0점</span> · 과제 명중 = 상부 탐침이 과제 상부 패널, 하부 탐침이 과제 하부 패널에 동시에 적중</p>
     
     <div class="row"><button id="btnCsv">기록 저장(CSV)</button><button id="btnNew" class="gray">새 훈련</button></div>
-    <p class="hint"><b>[새 훈련]</b> 지금 세트를 보관하고 CSV를 자동 저장한 뒤 기록을 비웁니다 (다음 세트를 시작할 때). <b>[기록 저장(CSV)]</b> 지금 사격 기록만 내려받기 (기록은 그대로).</p>
+    <p class="hint"><b>[새 훈련]</b> 지금 세트를 보관하고 기록을 비웁니다. 아직 CSV로 받지 않은 세트만 자동으로 내려받습니다 (이미 [실험 기록 CSV]로 받았으면 파일이 또 생기지 않음). <b>[기록 저장(CSV)]</b> 지금 사격 기록만 내려받기 (기록은 그대로).</p>
   </section>
     <section class="card grow" aria-label="사격 기록">
     <h2>사격 기록 (최근 순)</h2>
@@ -312,7 +314,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
       <li><b>정답 순서</b> 선택 — 예: 마네킹 4.6 m(15 ft) 실험은 <b>'1단계 4.6 m · 15 ft (40발)'</b>. V·U·L·M이 각 10발씩 무작위로 섞인 40발입니다. 같은 거리에서 세트를 더 하려면 다른 정답 순서(3 m·6.4 m)를 골라 무작위 순서만 바꾸고 거리 칸은 실제 거리로 고칩니다</li>
       <li><b>단계</b> — 마네킹 시연은 <b>S3 시연</b> (정답 순서를 고르면 S1로 바뀌므로 다시 고르기)</li>
       <li><b>거리·입사각·메모·조도</b> 입력 — 예: 4.6 · 0 · 마네킹3병렬 · 312. 발마다 CSV에 함께 기록돼 논문 표의 실험 조건이 됩니다</li>
-      <li>하단 <b>③ 마네킹 테스트</b>(또는 ② 표적지)로 가서 노란 '다음' 지시대로 가리개 → 송신기 방아쇠 4번 + 3초</li>
+      <li>하단 <b>③ 마네킹 테스트</b>(또는 ② 표적지)로 가서 <b>가리개를 치운 채</b> 송신기 방아쇠 4번 + 3초 → 안내판에 '시작 확인'이 뜨면 그림대로 가리기</li>
       <li>40발이 끝나면 여기서 <b>[실험 기록 CSV]</b> → 정답 대조표·혼동행렬과 사격 기록 두 파일이 저장됩니다</li></ol>
       <p class="hint">정답 순서나 조건을 바꾸면 그때까지의 세트가 자동 보관·CSV 저장됩니다. 사격 중에는 바꾸지 마세요.</p></details>
     <div class="cond">
@@ -827,13 +829,23 @@ function addTrial(rec) {
 }
 function autoTrial(rec) {
   if (!EXP.seq) return;
+  if (!EXP.trials.length && !G.started) {   // 세트의 첫 판정 = 송신기 제스처(방아쇠 4번 + 3초)의 빔 → 기록하지 않고 시작 신호로 사용
+    const now = Date.now(), per = (GS.per || 12) * 1000;
+    G.started = true; G.startRec = rec; G.detT = now; G.judgedT = now; G.said = "";
+    G.fireT = now + 9000 - per;                // 제스처가 끝난 뒤 약 10초에 첫 발 (첫 발이 감지되면 다시 맞춤)
+    rec.start = true; render();
+    $("banner").textContent = "시작 신호 받음 (정답 대조에서 제외)"; $("banner").style.background = "#2f7de1";
+    say(`시작 확인. 1번. ${coverOf(EXP.seq[0]).what}`);
+    return;
+  }
   if (Date.now() - EXP.lastT < 3000 && EXP.trials.length) { EXP.trials[EXP.trials.length - 1].extra++; render(); return; }  // 같은 발의 중복 기록
   addTrial(rec);
 }
 // ---------- 실험 안내판: 지금 할 일(발사 중/가리개 바꾸기)과 다음 발 가리개를 크게 표시
 const GS = (() => { try { return Object.assign({ per: 12, voice: true, autoM: true }, JSON.parse(localStorage.getItem("cewGuide") || "{}")); } catch (e) { return { per: 12, voice: true, autoM: true }; } })();
 const saveGS = () => { try { localStorage.setItem("cewGuide", JSON.stringify(GS)); } catch (e) {} };
-const G = { fireT: 0, detT: 0, judgedT: 0, mDone: 0, said: "", last: null };
+const G = { fireT: 0, detT: 0, judgedT: 0, mDone: 0, said: "", last: null, started: false, startRec: null };
+const resetG = () => Object.assign(G, { fireT: 0, detT: 0, judgedT: 0, mDone: 0, said: "", started: false, startRec: null });
 function coverOf(t) {
   const mq = MODE === "mq", U = mq ? "흉부" : "상부 패널", L = mq ? "허벅지" : "하부 패널";
   return { V: { u: 0, l: 0, what: "가리개 없음", what2: `${U}·${L} 모두 열기` },
@@ -861,12 +873,17 @@ function updateGuide() {
   if (n >= N) { $("gPhase").textContent = "완료 — ⑤ 실험·설정 → [실험 기록 CSV]"; drawCover({ u: 0, l: 0 }); $("gWhat").textContent = `${N}발 끝`; $("gWhat2").textContent = "송신기는 자동으로 멈춥니다"; $("gCd").textContent = ""; say("완료. 실험 기록을 저장하세요"); return; }
   const t = EXP.seq[n], c = coverOf(t); drawCover(c);
   $("gWhat").textContent = `#${n + 1}: ${c.what}`; $("gWhat2").textContent = c.what2;
-  if (!G.fireT) {           // 아직 발사를 한 번도 감지하지 못함 → 시작 안내
-    $("gPhase").textContent = n === 0 ? "시작: 두 패널 모두 가리고 → 방아쇠 4번 + 3초" : "다음 발을 기다리는 중";
-    $("gCd").textContent = n === 0 ? "삐삐삐 뒤 10초 안에 그림처럼 바꾸기" : "";
-    if (t === "M") $("gNone").hidden = false;
+  $("gStart").hidden = !(n === 0 && G.started);
+  if (n === 0 && !G.started) {   // 시작 전: 패널을 연 채 제스처 → 그 빔이 시작 신호
+    const live = now - G.detT < 6000;
+    drawCover({ u: 0, l: 0 });
+    $("gPhase").textContent = live ? "시작 신호 받는 중… (빔 4초)" : "시작: 가리개 치우고 → 송신기 방아쇠 4번 + 3초";
+    $("gWhat").textContent = "두 패널 모두 열기";
+    $("gWhat2").textContent = "제스처 빔은 기록하지 않고 '시작 신호'로만 씁니다";
+    $("gCd").textContent = live ? "곧 '시작 확인'이 뜹니다" : "삐삐삐가 나면 앱이 1번 가리개를 알려 줍니다";
     return;
   }
+  if (!G.fireT) { $("gPhase").textContent = "다음 발을 기다리는 중"; $("gCd").textContent = ""; if (t === "M") $("gNone").hidden = false; return; }
   const k = Math.floor((now - G.fireT) / per), cyc = G.fireT + k * per, inC = now - cyc, rem = Math.ceil((per - inC) / 1000);
   const firing = inC < 5600 && G.judgedT < cyc;
   if (firing) {
@@ -889,7 +906,7 @@ function updateGuide() {
   $("gNone").textContent = "빔이 꺼졌으면 눌러 확정 (정답 M)";
   const soon = rem <= 3;
   if (soon) g.classList.add("warn-ph");
-  $("gPhase").textContent = soon ? "손 빼고 물러나세요 — 곧 발사" : "지금 가리개 바꾸기";
+  $("gPhase").textContent = soon ? "손 빼고 물러나세요 — 곧 발사" : n === 0 ? "시작 확인 ✓ — 지금 그림처럼 가리기" : "지금 가리개 바꾸기";
   $("gCd").textContent = `다음 발사까지 ${rem}초`;
   say(`${n + 1}번. ${c.what}`);
 }
@@ -933,21 +950,24 @@ function expLines(d) {
 }
 function shotLines(d) {
   const L = [["번호", "시각", "표적", "송신기", "상부 패널", "하부 패널", "결과", "SNR상(dB)", "SNR하(dB)", "점수", "수신기 시각(ms)", "지속(ms)", ...CH_, "클리핑", "잡음(mV)", "위치 기록"].join(",")];
-  return L.concat(d.shots.map((x) => { const c = x.cond || {}, t = x.stat || {}; return [x.no, x.time, x.tgt === "mq" ? "마네킹" : "표적지", x.id, x.zu || "", x.zl || "", NAME[x.res], x.su ? Math.round(x.su) : "", x.sl ? Math.round(x.sl) : "", x.pen ? PEN_SCORE : SCORE[x.res], x.rxT ?? "", x.dur ?? "", c.stage ?? "", c.dist ?? "", c.dist ? ft(+c.dist) : "", c.ang ?? "", c.pow ?? "", c.lux ?? "", t.clip ?? "", t.nz ?? "", x.asg ? "지정" : "수신기"].join(","); }));
+  return L.concat(d.shots.map((x) => { const c = x.cond || {}, t = x.stat || {}; return [x.no, x.time, x.tgt === "mq" ? "마네킹" : "표적지", x.id, x.zu || "", x.zl || "", NAME[x.res], x.su ? Math.round(x.su) : "", x.sl ? Math.round(x.sl) : "", x.pen ? PEN_SCORE : SCORE[x.res], x.rxT ?? "", x.dur ?? "", c.stage ?? "", c.dist ?? "", c.dist ? ft(+c.dist) : "", c.ang ?? "", c.pow ?? "", c.lux ?? "", t.clip ?? "", t.nz ?? "", x.start ? "시작 신호(제외)" : x.asg ? "지정" : "수신기"].join(","); }));
 }
+let SAVED_SIG = "";   // 마지막으로 CSV로 내려받은 세트(시작 시각·발 수) — 같은 내용을 [새 훈련]에서 또 받지 않도록
+const sigOf = (d) => `${d.start}|${d.shots.length}|${d.exp.trials.length}`;
 function saveSetCsv(d) {
+  SAVED_SIG = sigOf(d);
   const tag = [d.cond.stage.split(" ")[0], d.cond.dist && d.cond.dist + "m", d.cond.ang !== "" && d.cond.ang + "deg"].filter(Boolean).join("_");
-  const t = stamp(new Date(d.start));
+  const t = `${stamp(new Date(d.start))}-${stamp(new Date()).slice(-4)}`;   // 세트 시작 날짜_시각-저장 시각 (예: 20261130_1926-1948)
   if (d.exp.trials.length) dl(`CEW_실험_${tag}_${t}.csv`, expLines(d));
   if (d.shots.length) dl(`CEW_사격_${tag}_${t}.csv`, shotLines(d));
 }
 function closeSet() {           // 현재 세트를 보관하고 CSV 자동 저장 후 비움
   const d = snapshot();
-  if (pushArchive()) saveSetCsv(d);
+  if (pushArchive() && sigOf(d) !== SAVED_SIG) saveSetCsv(d);   // 이미 저장한 세트는 보관만 하고 다시 내려받지 않음
   shots = []; EXP = { preset: EXP.preset, seq: EXP.seq, trials: [], lastT: 0 }; START = new Date().toISOString();
 }
 $("preset").onchange = () => {
-  closeSet(); G.fireT = 0; G.detT = 0; G.judgedT = 0; G.said = "";
+  closeSet(); resetG();
   const v = $("preset").value; EXP.preset = v; EXP.seq = presetSeq(v);
   if (v) { const [st, x] = v.split("|"); COND.stage = st === "S1" ? "S1 판정" : "S2 입사각"; if (st === "S1") { COND.dist = x; COND.ang = "0"; } else { COND.dist = "3"; COND.ang = x; } }
   if (v && MODE === "mq") COND.stage = "S3 시연";
@@ -1014,12 +1034,13 @@ $("btnDemo").onclick = demo;
 $("filter").onchange = render;
 $("btnMiss").onclick = () => addShot({ id: +$("filter").value || 1, res: "M", su: 0, sl: 0 });
 $("btnUndo").onclick = () => { shots.pop(); render(); };   // render()가 자동 저장
-$("btnNew").onclick = () => { closeSet(); F6.dropped = 0; $("drop6").textContent = ""; send("reset\n"); $("banner").textContent = "대기 중"; $("banner").style.background = ""; render(); };
+$("btnNew").onclick = () => { closeSet(); resetG(); F6.dropped = 0; $("drop6").textContent = ""; send("reset\n"); $("banner").textContent = "대기 중"; $("banner").style.background = ""; render(); };
 $("btnCsv").onclick = () => { csv(); };
 document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && chr) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (e) {} } });
 if (!navigator.bluetooth) $("nobt").hidden = false;
 restore(); fillCond(); condCheck();
 $("gNone").onclick = () => { addTrial(null); EXP.lastT = 0; G.judgedT = Date.now(); };
+$("gStart").onclick = () => { if (G.startRec && !EXP.trials.length) { G.startRec.start = false; addTrial(G.startRec); } };
 $("gPer").value = GS.per; $("gVoice").checked = GS.voice; $("gAutoM").checked = GS.autoM;
 $("gPer").onchange = () => { const v = parseFloat($("gPer").value); if (v >= 3 && v <= 120) GS.per = v; $("gPer").value = GS.per; saveGS(); };
 $("gVoice").onchange = () => { GS.voice = $("gVoice").checked; saveGS(); if (GS.voice) { G.said = ""; say("음성 안내를 켰습니다"); } };
