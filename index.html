@@ -60,6 +60,15 @@ button:disabled { opacity: .45; }
 .stats span { font-size: 12px; color: var(--muted); }
 select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
 .note { font-size: 12px; color: var(--muted); }
+.help { border: 1px solid var(--line); border-left: 4px solid #2f7de1; border-radius: 10px; padding: 8px 10px; background: var(--bg); font-size: 13px; line-height: 1.5; }
+.help summary { cursor: pointer; font-weight: 700; color: #2f7de1; font-size: 14px; }
+.help ol, .help ul { margin: 6px 0 2px; padding-left: 20px; }
+.help li { margin: 2px 0; }
+.help b { color: var(--fg); }
+.hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0; }
+.hint b { color: var(--fg); }
+.cue { border-radius: 10px; padding: 8px 10px; background: #fff4d6; color: #5a4300; font-size: 13px; font-weight: 700; text-align: center; }
+@media (prefers-color-scheme: dark) { .cue { background: #3a3110; color: #ffe39a; } }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; font-variant-numeric: tabular-nums; }
 th { color: var(--muted); font-weight: 600; font-size: 12px; }
@@ -164,6 +173,11 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
   <button id="btnInstall" class="blue" hidden>📲 이 화면을 앱으로 설치 (홈 화면 아이콘)</button>
   <section class="screen" id="scr-conn" data-title="연결·점검">
   <div class="warnbox" id="nobt" hidden>이 브라우저는 블루투스 연결을 지원하지 않습니다. 갤럭시에서는 <b>크롬</b>으로 <b>https 주소</b>를 열어 주세요. 지금은 데모로 화면만 볼 수 있습니다.</div>
+    <details class="help"><summary>❓ 이 화면에서 할 일</summary><ol>
+      <li>수신기 전원을 켜고 <b>[수신기 연결]</b> → 목록에서 <b>HMSOFT</b> 선택 → 페어링</li>
+      <li>위 상태가 <b>초록 · 수신기 데이터 수신 있음</b>이면 연결 성공 (안 보이면 [모든 기기에서 찾기])</li>
+      <li>맨 아래 <b>수신기 상태</b>에서 빔 없이 <b>직류 약 1.65 V · 클리핑 0</b> 확인 → 벗어나면 블라인드·조명 줄이기</li>
+      <li>연결되면 마지막에 쓰던 사격 화면(② 또는 ③)으로 자동 이동합니다</li></ol></details>
     <section class="card" aria-label="연결 상태">
     <h2>블루투스 연결 상태</h2>
     <div class="link"><span class="dot" id="dot"></span><span id="linkText">연결 안 됨</span></div>
@@ -188,6 +202,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     <section class="card" aria-label="수신기 상태">
     <h2>수신기 상태</h2>
     <p class="note" id="stat" style="margin:0">연결 후 1초마다 표시됩니다</p>
+      <p class="hint">정상 예: <b>직류 1.650 V · 잡음 0.3 mV · 클리핑 0</b> (빔이 없을 때). 직류가 1.5 V 아래나 1.8 V 위, 또는 클리핑이 0이 아니면 주변광이 너무 강한 것입니다.</p>
     <p class="note" id="drop6" style="margin:4px 0 0"></p>
     <p class="note" id="bgwarn" style="margin:0"></p>
     <details><summary class="note">수신 문장 보기 (점검용)</summary><pre id="log"></pre></details>
@@ -197,7 +212,16 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     <div class="f-top">
       <div class="banner" id="banner">대기 중</div>
       <div class="next" id="nextBox" hidden><span class="note" id="nextNo"></span><b id="nextTxt"></b><span class="note" id="expStat"></span></div>
+      <div class="cue" id="cue" hidden></div>
       <div class="row" id="expBtns" hidden><button id="btnNone" class="gray">기록 없음으로 확정</button><button id="btnTrialUndo" class="gray">이전 발 취소</button></div>
+      <p class="hint" id="expHint" hidden><b>[기록 없음으로 확정]</b> 정답이 M(둘 다 가림)인 발에서 빔이 꺼진 뒤, 다음 발사 전에 누름 · <b>[이전 발 취소]</b> 조준이 패널 밖·몸이 빔을 가림 등 원인이 분명한 실수일 때만</p>
+      <details class="help" id="fireHelp"><summary>❓ 사격 화면 사용법 (한 발 12초 주기)</summary><ol>
+        <li><b>0~5초 발사 중</b>: 아무것도 만지지 않기. 배너 초록 '상부+하부 감지' = 둘 다, 노랑 '상부 감지'/'하부 감지' = 하나만</li>
+        <li><b>5~6초 빔 꺼짐</b>: 배너가 '#n 송신기1 유효/부분상/부분하'로 확정 · 진동 짧게 1번 = 정답과 일치, 길게 2번 = 불일치</li>
+        <li><b>정답 M</b>이면 빔이 꺼진 뒤 [기록 없음으로 확정]</li>
+        <li><b>6~9초</b>: 위 노란 상자의 '다음' 지시대로 가리개 바꾸기</li>
+        <li><b>9·10·11초</b> 송신기 삐·삐·삑 → 손 빼고 물러나기 → 12초에 다음 발사</li></ol>
+        <p class="hint">실험(정답 대조) 중에는 아래 <b>[미명중 추가]·[되돌리기]</b>를 쓰지 마세요 — 훈련용 수동 기록 버튼입니다. 세트를 새로 시작하려면 ④ 결과의 <b>[새 훈련]</b>.</p></details>
       <div class="mini"><div><b id="mN">0</b><span>발수</span></div><div><b id="mV" class="good">0</b><span>유효</span></div><div><b id="mP" style="color:var(--warn)">0</b><span>부분</span></div><div><b id="mM" class="badc">0</b><span>미명중</span></div><div><b id="mS">0/0</b><span>점수</span></div></div>
       <div class="task">
       <div>훈련 과제: <b class="big" id="taskTxt">-</b></div>
@@ -207,6 +231,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
       <label class="note" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="chkOne" style="width:18px;height:18px;margin:0"> 수신기 1대 모드: 상부 탐침 → 과제 상부 패널, 하부 탐침 → 과제 하부 패널로 기록</label>
     </div>
       <div class="row"><button id="btnMiss" class="red">미명중 추가</button><button id="btnUndo" class="gray">되돌리기</button></div>
+      <p class="hint">[미명중 추가] 빗나간 사격을 손으로 기록 · [되돌리기] 마지막 사격 기록 삭제 — <b>훈련용</b>(정답 대조 실험 중에는 쓰지 않음)</p>
     </div>
     <div class="f-map">
       <div class="maps" id="maps"><figure><figcaption id="capF">앞면 1~32</figcaption><svg id="mapF" viewBox="78 28 430 990" role="img" aria-label="앞면 표적"></svg></figure>
@@ -237,6 +262,7 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     <p class="note" style="margin:0">유효 적중 10점 · 부분 적중 5점 · 미명중 0점 · 감점 패널(앞 1~4, 13·14) 적중 <span id="penTxt">0점</span> · 과제 명중 = 상부 탐침이 과제 상부 패널, 하부 탐침이 과제 하부 패널에 동시에 적중</p>
     
     <div class="row"><button id="btnCsv">기록 저장(CSV)</button><button id="btnNew" class="gray">새 훈련</button></div>
+    <p class="hint"><b>[새 훈련]</b> 지금 세트를 보관하고 CSV를 자동 저장한 뒤 기록을 비웁니다 (다음 세트를 시작할 때). <b>[기록 저장(CSV)]</b> 지금 사격 기록만 내려받기 (기록은 그대로).</p>
   </section>
     <section class="card grow" aria-label="사격 기록">
     <h2>사격 기록 (최근 순)</h2>
@@ -249,6 +275,13 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
   <section class="screen" id="scr-exp" data-title="실험·설정">
     <section class="card exp" aria-label="실험 모드와 자동 저장">
     <h2>실험 모드 · 자동 저장 <span class="note">조건과 정답 순서를 고르면 결과를 자동으로 대조·저장합니다</span></h2>
+    <details class="help" open><summary>❓ 실험 시작 순서 (송신기 자동 발사를 켜기 전에)</summary><ol>
+      <li><b>정답 순서</b> 선택 — 예: 마네킹 4.6 m 실험은 <b>'1단계 4.5 m (40발)'</b>. V·U·L·M이 각 10발씩 무작위로 섞인 40발입니다. 이름의 거리는 순서 이름일 뿐이라 실제 거리는 아래 칸에 적습니다</li>
+      <li><b>단계</b> — 마네킹 시연은 <b>S3 시연</b> (정답 순서를 고르면 S1로 바뀌므로 다시 고르기)</li>
+      <li><b>거리·입사각·메모·조도</b> 입력 — 예: 4.6 · 0 · 마네킹3병렬 · 312. 발마다 CSV에 함께 기록돼 논문 표의 실험 조건이 됩니다</li>
+      <li>하단 <b>③ 마네킹 테스트</b>(또는 ② 표적지)로 가서 노란 '다음' 지시대로 가리개 → 송신기 방아쇠 4번 + 3초</li>
+      <li>40발이 끝나면 여기서 <b>[실험 기록 CSV]</b> → 정답 대조표·혼동행렬과 사격 기록 두 파일이 저장됩니다</li></ol>
+      <p class="hint">정답 순서나 조건을 바꾸면 그때까지의 세트가 자동 보관·CSV 저장됩니다. 사격 중에는 바꾸지 마세요.</p></details>
     <div class="cond">
       <label>정답 순서<select id="preset">
         <option value="">없음(훈련·시연)</option>
@@ -256,14 +289,16 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
         <option value="S2|0">2단계 0° (10발)</option><option value="S2|30">2단계 30° (10발)</option><option value="S2|45">2단계 45° (10발)</option><option value="S2|60">2단계 60° (10발)</option>
       </select></label>
       <label>단계<select id="cStage"><option>훈련</option><option>S0 준비</option><option>S1 판정</option><option>S2 입사각</option><option>S3 시연</option></select></label>
-      <label>거리(m)<input id="cDist" inputmode="decimal"></label>
-      <label>입사각(°)<input id="cAng" inputmode="decimal"></label>
-      <label>레이저 세기(메모)<input id="cPow" placeholder="예: 1.2Vpp"></label>
-      <label>조도(lx)<input id="cLux" inputmode="decimal"></label>
+      <label>거리(m)<input id="cDist" inputmode="decimal" placeholder="예: 4.6"></label>
+      <label>입사각(°)<input id="cAng" inputmode="decimal" placeholder="예: 0"></label>
+      <label>레이저 세기(메모)<input id="cPow" placeholder="예: 마네킹3병렬"></label>
+      <label>조도(lx)<input id="cLux" inputmode="decimal" placeholder="예: 312"></label>
     </div>
     
     
+    <p class="hint" id="condMsg"></p>
     <div class="row"><button id="btnExpCsv" class="blue">실험 기록 CSV</button><button id="btnArc" class="gray">보관 기록 전체 CSV</button></div>
+    <p class="hint"><b>[실험 기록 CSV]</b> 지금 세트의 정답 대조(일치율·혼동행렬) + 사격 기록 · <b>[보관 기록 전체 CSV]</b> 오늘 보관된 모든 세트를 한 파일로 (백업용)</p>
     <p class="saved" id="saveMsg" style="margin:0">자동 저장 대기</p>
   </section>
   </section>
@@ -743,11 +778,17 @@ function autoTrial(rec) {
   addTrial(rec);
 }
 function renderExp() {
-  const on = !!EXP.seq; $("nextBox").hidden = !on; $("expBtns").hidden = !on; if (!on) return;
+  const on = !!EXP.seq; $("nextBox").hidden = !on; $("expBtns").hidden = !on;
+  if (!on) { $("cue").hidden = true; $("expHint").hidden = true; return; }
   const n = EXP.trials.length, N = EXP.seq.length, k = EXP.trials.filter((x) => x.ok).length;
   const last = EXP.trials[n - 1];
   $("nextNo").textContent = n < N ? `다음 ${n + 1} / ${N}발` : `완료 ${N} / ${N}발 — CSV를 저장하고 다음 조건으로`;
   $("nextTxt").textContent = n < N ? TRUTH[EXP.seq[n]] : "끝";
+  const CUE = MODE === "mq"
+    ? { V: "가리개 없음 — 흉부·허벅지 패널 모두 열기", U: "허벅지(하부) 패널만 가리기", L: "흉부(상부) 패널만 가리기", M: "흉부·허벅지 둘 다 가리기 → 빔이 꺼진 뒤 [기록 없음으로 확정]" }
+    : { V: "가리개 없음 — 두 패널 모두 열기", U: "하부 패널만 가리기", L: "상부 패널만 가리기", M: "두 패널 모두 가리기 → 빔이 꺼진 뒤 [기록 없음으로 확정]" };
+  $("cue").hidden = !(n < N); $("expHint").hidden = false;
+  if (n < N) $("cue").textContent = `다음 발 준비: ${CUE[EXP.seq[n]]}`;
   $("expStat").textContent = (last ? `직전 #${last.k}: 정답 ${last.truth} · 앱 ${GOTN[last.got]} → ${last.ok ? "일치" : "불일치"}${last.extra ? ` (중복 ${last.extra})` : ""} · ` : "") + `일치 ${k}/${n}${n ? ` (${(100 * k / n).toFixed(1)} %, 95 % 하한 ${(100 * lowerCI(k, n)).toFixed(1)} %)` : ""}`;
 }
 function presetSeq(v) {
@@ -792,9 +833,15 @@ $("preset").onchange = () => {
   closeSet();
   const v = $("preset").value; EXP.preset = v; EXP.seq = presetSeq(v);
   if (v) { const [st, x] = v.split("|"); COND.stage = st === "S1" ? "S1 판정" : "S2 입사각"; if (st === "S1") { COND.dist = x; COND.ang = "0"; } else { COND.dist = "3"; COND.ang = x; } }
-  fillCond(); render();
-  if (v) go("fire");
+  if (v && MODE === "mq") COND.stage = "S3 시연";
+  fillCond(); render(); condCheck();
+  if (v) $("condMsg").innerHTML = `<b style="color:#c0392b">정답 순서를 바꿨습니다.</b> 단계·거리(${COND.dist} m로 자동 입력됨)를 실제 조건으로 확인한 뒤 하단 <b>${MODE === "mq" ? "③ 마네킹 테스트" : "② 표적지 사격"}</b>로 이동하세요.`;
 };
+function condCheck() {
+  const miss = [["cDist", "거리"], ["cLux", "조도"]].filter(([k]) => !$(k).value).map(([, n]) => n);
+  $("condMsg").innerHTML = miss.length ? `<b style="color:#c0392b">아직 비어 있음: ${miss.join(", ")}</b> — 입력하면 발마다 CSV에 기록됩니다` : `입력된 조건: ${COND.stage} · ${COND.dist} m · ${COND.ang || 0}° · ${COND.pow || "메모 없음"} · ${COND.lux} lx`;
+}
+["cStage", "cDist", "cAng", "cPow", "cLux"].forEach((k) => $(k).addEventListener("change", condCheck));
 $("btnNone").onclick = () => addTrial(null);
 $("btnTrialUndo").onclick = () => { EXP.trials.pop(); EXP.lastT = 0; render(); };
 $("btnExpCsv").onclick = () => saveSetCsv(snapshot());
@@ -849,7 +896,7 @@ $("btnNew").onclick = () => { closeSet(); F6.dropped = 0; $("drop6").textContent
 $("btnCsv").onclick = () => { csv(); };
 document.addEventListener("visibilitychange", async () => { if (document.visibilityState === "visible" && chr) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch (e) {} } });
 if (!navigator.bluetooth) $("nobt").hidden = false;
-restore(); fillCond();
+restore(); fillCond(); condCheck();
 render();
 // 앱 설치(홈 화면 아이콘) · 오프라인 실행용 서비스 워커
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
