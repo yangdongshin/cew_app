@@ -296,6 +296,14 @@ main > .warnbox, main > #btnInstall { margin: 8px 12px 0; width: calc(100% - 24p
     </div>
     
     
+    <p class="hint" id="stageMsg"></p>
+    <details class="help"><summary>❓ 단계(훈련·S0~S3)는 무엇인가요?</summary><ul>
+      <li><b>훈련</b> — 실험이 아닌 일반 사격 훈련·연습. 정답 대조 없음</li>
+      <li><b>S0 준비</b> — 본 실험 전 점검·대조 측정 (예: 패널 1개 vs 3개 병렬 SNR 비교, 조준 확인 사격)</li>
+      <li><b>S1 판정</b> — 표적지(패널판)에서 2탐침 판정 정확도: 거리별(3·4.6·6.4 m) 정답 대조 40발</li>
+      <li><b>S2 입사각</b> — 비스듬히 맞을 때(0·30·45·60°) 판정 유지 여부: 각도별 10발</li>
+      <li><b>S3 시연</b> — 마네킹(인체형 표적)에서의 정답 대조·시연. <b>오늘 마네킹 실험은 S3</b></li></ul>
+      <p class="hint">단계는 CSV 첫 열에 기록되고 파일 이름 앞부분(CEW_실험_<b>S3</b>_4.6m_…)이 되어, 논문 표를 만들 때 실험별로 나누는 기준이 됩니다.</p></details>
     <p class="hint" id="condMsg"></p>
     <div class="row"><button id="btnExpCsv" class="blue">실험 기록 CSV</button><button id="btnArc" class="gray">보관 기록 전체 CSV</button></div>
     <p class="hint"><b>[실험 기록 CSV]</b> 지금 세트의 정답 대조(일치율·혼동행렬) + 사격 기록 · <b>[보관 기록 전체 CSV]</b> 오늘 보관된 모든 세트를 한 파일로 (백업용)</p>
@@ -840,7 +848,9 @@ $("preset").onchange = () => {
   if (v) $("condMsg").innerHTML = `<b style="color:#c0392b">정답 순서를 바꿨습니다.</b> 단계·거리(${COND.dist} m = ${ft(+COND.dist || 0)} ft로 자동 입력됨)를 실제 조건으로 확인한 뒤 하단 <b>${MODE === "mq" ? "③ 마네킹 테스트" : "② 표적지 사격"}</b>로 이동하세요.`;
 };
 const ft = (m) => (m * 3.28084).toFixed(1);   // 1 m = 3.28084 ft
+const STAGE_TXT = { "훈련": "일반 사격 훈련 — 정답 대조 없이 점수만", "S0 준비": "본 실험 전 점검·대조 측정 (조준 확인, 패널 병렬 SNR 비교 등)", "S1 판정": "표적지에서 거리별 2탐침 판정 정확도 (정답 대조 40발)", "S2 입사각": "입사각(0·30·45·60°)별 판정 유지 (각 10발)", "S3 시연": "마네킹(인체형 표적) 정답 대조·시연 — 오늘 실험" };
 function condCheck() {
+  $("stageMsg").innerHTML = `단계 <b>${COND.stage}</b>: ${STAGE_TXT[COND.stage] || ""}`;
   const d = parseFloat($("cDist").value); $("ftTxt").textContent = d > 0 ? `= ${ft(d)} ft` : "";
   const miss = [["cDist", "거리"], ["cLux", "조도"]].filter(([k]) => !$(k).value).map(([, n]) => n);
   $("condMsg").innerHTML = miss.length ? `<b style="color:#c0392b">아직 비어 있음: ${miss.join(", ")}</b> — 입력하면 발마다 CSV에 기록됩니다` : `입력된 조건: ${COND.stage} · ${COND.dist} m (${ft(+COND.dist || 0)} ft) · ${COND.ang || 0}° · ${COND.pow || "메모 없음"} · ${COND.lux} lx`;
